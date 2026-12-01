@@ -1,10 +1,9 @@
 package com.comp2042.controller;
 
-import com.comp2042.model.HighScoreManager;
-import javafx.scene.control.Label;
 import com.comp2042.Main;
 import com.comp2042.model.Coin;
 import com.comp2042.model.Game;
+import com.comp2042.model.HighScoreManager;
 import com.comp2042.model.Obstacle;
 import com.comp2042.model.Snake;
 import com.comp2042.view.GameView;
@@ -13,10 +12,16 @@ import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
+/**
+ * FXML controller for {@code MainMenu.fxml}.
+ * Handles difficulty, grid size, and power-up configuration, displays the persisted
+ * high score, and launches the configured game session.
+ */
 public class MainMenuController {
     @FXML private Label highScoreLabel;
     @FXML private RadioButton diffEasy;
@@ -36,7 +41,9 @@ public class MainMenuController {
     private Scene gameScene;
     private ViewManager viewManager = Main.getViewManager();
 
-
+    /**
+     * Populates the best score label from {@link HighScoreManager} when the menu loads.
+     */
     @FXML
     public void initialize() {
         if (highScoreLabel != null) {
@@ -44,14 +51,15 @@ public class MainMenuController {
         }
     }
 
+    /**
+     * Reads the selected menu options, initializes the game stage, and starts gameplay.
+     */
     @FXML
     public void handleStart() {
-        // 1. Determine Difficulty ('E', 'N', or 'H')
         char difficulty = 'N';
         if (diffEasy != null && diffEasy.isSelected()) difficulty = 'E';
         else if (diffHard != null && diffHard.isSelected()) difficulty = 'H';
 
-        // 2. Determine Grid Size
         xValue = 20;
         yValue = 20;
         if (sizeSmall != null && sizeSmall.isSelected()) {
@@ -62,7 +70,6 @@ public class MainMenuController {
             yValue = 30;
         }
 
-        // 3. Determine Power-Ups
         boolean powerUp = true;
         if (powerOff != null && powerOff.isSelected()) powerUp = false;
 
@@ -101,10 +108,30 @@ public class MainMenuController {
         StackPane.setAlignment(gameView.getScoreLabel(), Pos.BOTTOM_CENTER);
     }
 
+    /**
+     * Returns the {@link ViewManager} used by this menu controller.
+     *
+     * @return the shared view manager
+     */
     public ViewManager getViewManager() {
         return viewManager;
     }
 
-    public static int getxValue() { return xValue; }
-    public static int getyValue() { return yValue; }
+    /**
+     * Returns the currently selected grid width in tiles.
+     *
+     * @return selected grid width
+     */
+    public static int getxValue() {
+        return xValue;
+    }
+
+    /**
+     * Returns the currently selected grid height in tiles.
+     *
+     * @return selected grid height
+     */
+    public static int getyValue() {
+        return yValue;
+    }
 }
