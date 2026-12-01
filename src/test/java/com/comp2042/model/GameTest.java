@@ -7,35 +7,35 @@ class GameTest {
 
     @Test
     void testDifficultyConfigurations() {
-        Game easyGame = new Game(20, 20, true, 'E');
+        Game easyGame = new Game(20, 20, true, Difficulty.EASY);
         assertEquals(8.5, easyGame.getSpeed());
         assertTrue(easyGame.isNoBorder());
         assertTrue(easyGame.isPowerUp());
 
-        Game normalGame = new Game(20, 20, false, 'N');
+        Game normalGame = new Game(20, 20, false, Difficulty.NORMAL);
         assertEquals(8.5, normalGame.getSpeed());
         assertFalse(normalGame.isNoBorder());
         assertFalse(normalGame.isPowerUp());
 
-        Game hardGame = new Game(20, 20, true, 'H');
+        Game hardGame = new Game(20, 20, true, Difficulty.HARD);
         assertEquals(13.0, hardGame.getSpeed());
         assertFalse(hardGame.isNoBorder());
     }
 
     @Test
     void testGridDimensionsAndMultiplier() {
-        Game standardGame = new Game(20, 20, true, 'N');
+        Game standardGame = new Game(20, 20, true, Difficulty.NORMAL);
         assertEquals(20, standardGame.getWidth());
         assertEquals(20, standardGame.getHeight());
         assertEquals(20.0, standardGame.getMultiplier());
 
-        Game largeGame = new Game(60, 60, true, 'N');
+        Game largeGame = new Game(60, 60, true, Difficulty.NORMAL);
         assertEquals(10.0, largeGame.getMultiplier());
     }
 
     @Test
     void testScoreTrackingAndWinCondition() {
-        Game game = new Game(4, 4, true, 'N'); // maxScore = (4 * 4) / 2 = 8
+        Game game = new Game(4, 4, true, Difficulty.NORMAL); // maxScore = (4 * 4) / 2 = 8
         assertFalse(game.gameWon());
 
         for (int i = 0; i < 8; i++) {
@@ -53,7 +53,7 @@ class GameTest {
 
     @Test
     void testDecMaxScoreAdjustsWinThreshold() {
-        Game game = new Game(4, 4, true, 'N'); // initial maxScore = 8
+        Game game = new Game(4, 4, true, Difficulty.NORMAL); // initial maxScore = 8
         game.decMaxScore(4); // subtracts (4 - 1) = 3 -> new maxScore = 5
         for (int i = 0; i < 5; i++) {
             game.incScore();

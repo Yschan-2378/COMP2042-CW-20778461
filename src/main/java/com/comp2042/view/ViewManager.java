@@ -28,7 +28,7 @@ public class ViewManager {
     /**
      * Loads MainMenu.fxml and shows the main menu window.
      */
-    public void initalizeMainMenu() {
+    public void initializeMainMenu() {
         try {
             FXMLLoader loader = new FXMLLoader();
             loader.setLocation(Main.class.getResource("/resources/views/MainMenu.fxml"));

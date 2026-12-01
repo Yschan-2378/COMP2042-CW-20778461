@@ -2,6 +2,7 @@ package com.comp2042.controller;
 
 import com.comp2042.Main;
 import com.comp2042.model.Coin;
+import com.comp2042.model.Difficulty;
 import com.comp2042.model.Game;
 import com.comp2042.model.HighScoreManager;
 import com.comp2042.model.Obstacle;
@@ -61,9 +62,9 @@ public class MainMenuController {
      */
     @FXML
     public void handleStart() {
-        char difficulty = 'N';
-        if (diffEasy != null && diffEasy.isSelected()) difficulty = 'E';
-        else if (diffHard != null && diffHard.isSelected()) difficulty = 'H';
+        Difficulty difficulty = Difficulty.NORMAL;
+        if (diffEasy != null && diffEasy.isSelected()) difficulty = Difficulty.EASY;
+        else if (diffHard != null && diffHard.isSelected()) difficulty = Difficulty.HARD;
 
         xValue = 20;
         yValue = 20;
@@ -86,7 +87,7 @@ public class MainMenuController {
         gameStage.show();
     }
 
-    private void launchSnake(Stage gameStage, char difficulty, boolean powerUp) {
+    private void launchSnake(Stage gameStage, Difficulty difficulty, boolean powerUp) {
         Game game = new Game(xValue, yValue, powerUp, difficulty);
         Obstacle obstacle = new Obstacle(game.getWidth(), game.getHeight());
         Snake snek = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle);

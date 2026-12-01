@@ -15,14 +15,15 @@ class PortalTest {
 
     @BeforeEach
     void setUp() {
-        game = new Game(20, 20, true, 'N');
+        game = new Game(20, 20, true, Difficulty.NORMAL);
         obstacle = new Obstacle(20, 20);
         snake = new Snake(20, 20, false, obstacle);
     }
 
     @Test
-    void testFactoryCreatesPortalCoinOnRollFive() {
-        Coin portalCoin = CoinFactory.createCoinByRoll(5, 20, 20, snake, obstacle);
+    void testSpawnerCreatesPortalCoinOnPortalRoll() {
+        CoinSpawner spawner = CoinSpawner.createDefault();
+        Coin portalCoin = spawner.spawnByRoll(8, 20, 20, snake, obstacle);
         assertInstanceOf(PortalCoin.class, portalCoin);
         assertEquals(10, portalCoin.getPoints());
     }
@@ -46,16 +47,14 @@ class PortalTest {
         PortalPair pair = game.getPortalPair();
         pair.setPortals(new Point(9, 10), new Point(15, 15));
 
-        snake.move('L'); // head moves from (10,10) to (9,10) -> enters Portal A
+        snake.move(Direction.LEFT); // head moves from (10,10) to (9,10) -> enters Portal A
         Point exit = pair.getExitIfEntered(snake.getHead());
         assertEquals(new Point(15, 15), exit);
 
         snake.teleportTo(exit);
         assertEquals(new Point(15, 15), snake.getHead());
-        // Tail remains at (10,10) on this tick, splitting the snake across portals
         assertTrue(snake.getBody().contains(new Point(10, 10)));
 
-        // Entering Portal B teleports back to Portal A
         assertEquals(new Point(9, 10), pair.getExitIfEntered(new Point(15, 15)));
     }
 

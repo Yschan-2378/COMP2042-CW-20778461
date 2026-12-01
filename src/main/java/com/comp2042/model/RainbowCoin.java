@@ -16,7 +16,7 @@ public class RainbowCoin extends Coin {
      * @param obstacle current obstacles
      */
     public RainbowCoin(int x, int y, Snake snek, Obstacle obstacle) {
-        super(x, y, snek, obstacle, 5);
+        super(x, y, snek, obstacle, 5, CoinType.RAINBOW);
     }
 
     /**
