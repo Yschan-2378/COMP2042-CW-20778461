@@ -1,11 +1,18 @@
 package com.comp2042;
 
 /**
- * Non-JavaFX entry point that delegates startup to {@link Main}.
- * Required to launch JavaFX applications cleanly from Maven and fat JARs.
+ * Entry point wrapper that launches the JavaFX application.
  */
-
 public class Launcher {
+
+    private Launcher() {
+    }
+
+    /**
+     * Starts the application by delegating to Main.
+     *
+     * @param args command-line arguments
+     */
     public static void main(String[] args) {
         Main.main(args);
     }

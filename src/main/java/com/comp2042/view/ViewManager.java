@@ -10,8 +10,7 @@ import javafx.stage.Stage;
 import java.io.IOException;
 
 /**
- * Manages JavaFX {@link Stage} creation and transitions between the main menu
- * and the active gameplay window.
+ * Manages the main menu and game window stages.
  */
 public class ViewManager {
 
@@ -21,7 +20,13 @@ public class ViewManager {
     private Image snakeLogo = new Image("resources/views/res/SnakeLogoWhite.png");
 
     /**
-     * Loads {@code MainMenu.fxml} and displays the primary main menu stage.
+     * Creates a view manager for switching between menu and game stages.
+     */
+    public ViewManager() {
+    }
+
+    /**
+     * Loads MainMenu.fxml and shows the main menu window.
      */
     public void initalizeMainMenu() {
         try {
@@ -42,16 +47,16 @@ public class ViewManager {
     }
 
     /**
-     * Returns the main menu stage.
+     * Gets the main menu stage.
      *
-     * @return the primary {@link Stage}
+     * @return primary stage
      */
     public Stage getPrimaryStage() {
         return primaryStage;
     }
 
     /**
-     * Initializes a fresh non-resizable stage for a new game session.
+     * Creates a new non-resizable stage for gameplay.
      */
     public void initGameStage() {
         gameStage = new Stage();
@@ -61,9 +66,9 @@ public class ViewManager {
     }
 
     /**
-     * Returns the active gameplay stage.
+     * Gets the active game stage.
      *
-     * @return the game {@link Stage}
+     * @return game stage
      */
     public Stage getGameStage() {
         return gameStage;

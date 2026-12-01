@@ -5,8 +5,7 @@ import java.util.ArrayList;
 import java.util.Random;
 
 /**
- * Manages obstacle tiles on the game grid and ensures new obstacles spawn
- * outside a safe zone around the snake's head, body, and active coin.
+ * Tracks obstacle tiles on the board and spawns new ones safely away from the snake.
  */
 public class Obstacle {
 
@@ -15,10 +14,10 @@ public class Obstacle {
     private int y;
 
     /**
-     * Creates an obstacle manager for a grid of the given dimensions.
+     * Creates an obstacle manager for the given board size.
      *
-     * @param x grid width in tiles
-     * @param y grid height in tiles
+     * @param x board width
+     * @param y board height
      */
     public Obstacle(int x, int y) {
         this.x = x;
@@ -26,12 +25,11 @@ public class Obstacle {
     }
 
     /**
-     * Generates the requested number of obstacle tiles on valid free positions
-     * up to the board cap.
+     * Spawns new obstacle tiles on free positions outside a 3-tile buffer around the snake head.
      *
-     * @param snek   the player snake to avoid
-     * @param coin   the active coin to avoid
-     * @param amount number of new obstacles to spawn
+     * @param snek   current snake
+     * @param coin   active coin
+     * @param amount number of obstacles to add
      */
     public void newObstacles(Snake snek, Coin coin, int amount) {
         if (obstacles.size() > 20) {
@@ -56,16 +54,16 @@ public class Obstacle {
     }
 
     /**
-     * Returns a defensive copy of all active obstacle coordinates.
+     * Gets a copy of the current obstacle coordinates.
      *
-     * @return list of obstacle {@link Point} positions
+     * @return list of obstacle positions
      */
     public ArrayList<Point> getObstacles() {
         return new ArrayList<>(obstacles);
     }
 
     /**
-     * Removes all obstacles from the board.
+     * Clears all obstacles from the board.
      */
     public void reset() {
         obstacles.clear();

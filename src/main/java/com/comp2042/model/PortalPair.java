@@ -4,8 +4,7 @@ import java.awt.Point;
 import java.util.Random;
 
 /**
- * Manages a linked pair of bidirectional wormhole portals on the game grid,
- * enforcing a minimum Manhattan distance between both endpoints.
+ * Manages two linked portals that teleport the snake between opposite sides of the board.
  */
 public class PortalPair {
     private final int width;
@@ -15,10 +14,10 @@ public class PortalPair {
     private boolean active = false;
 
     /**
-     * Creates a portal manager for a grid of the specified dimensions.
+     * Creates a portal manager for the given board size.
      *
-     * @param width  grid width in tiles
-     * @param height grid height in tiles
+     * @param width  board width
+     * @param height board height
      */
     public PortalPair(int width, int height) {
         this.width = width;
@@ -26,11 +25,11 @@ public class PortalPair {
     }
 
     /**
-     * Spawns two linked portals on unoccupied tiles separated by a minimum Manhattan distance.
+     * Spawns two portals on free tiles spaced at least (width + height) / 2 apart.
      *
-     * @param snek     the player snake to avoid
-     * @param obstacle active obstacles to avoid
-     * @param coin     active coin to avoid
+     * @param snek     current snake
+     * @param obstacle current obstacles
+     * @param coin     active coin
      */
     public void spawn(Snake snek, Obstacle obstacle, Coin coin) {
         Random rnd = new Random();
@@ -41,10 +40,10 @@ public class PortalPair {
     }
 
     /**
-     * Explicitly places both portals at the specified coordinates and activates them.
+     * Places both portals at fixed coordinates and activates them.
      *
-     * @param a coordinates of the first portal
-     * @param b coordinates of the second portal
+     * @param a first portal position
+     * @param b second portal position
      */
     public void setPortals(Point a, Point b) {
         this.portalA = new Point(a);
@@ -85,21 +84,21 @@ public class PortalPair {
     }
 
     /**
-     * Computes the Manhattan distance between two grid coordinates.
+     * Calculates the Manhattan distance between two points.
      *
-     * @param a the first coordinate
-     * @param b the second coordinate
-     * @return {@code |a.x - b.x| + |a.y - b.y|}
+     * @param a first point
+     * @param b second point
+     * @return |a.x - b.x| + |a.y - b.y|
      */
     public int manhattanDistance(Point a, Point b) {
         return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
     }
 
     /**
-     * Returns the paired exit coordinates if the snake's head enters either active portal.
+     * Returns the exit portal if the snake head is on either active portal.
      *
-     * @param head the snake's current head position
-     * @return a defensive copy of the exit portal coordinates, or {@code null} if not entered
+     * @param head current snake head position
+     * @return exit position, or null if no portal was entered
      */
     public Point getExitIfEntered(Point head) {
         if (!active || portalA == null || portalB == null) {
@@ -115,34 +114,34 @@ public class PortalPair {
     }
 
     /**
-     * Checks whether the portal pair is currently active on the board.
+     * Checks if portals are currently active.
      *
-     * @return {@code true} if both portals are active
+     * @return true if active
      */
     public boolean isActive() {
         return active;
     }
 
     /**
-     * Returns a defensive copy of the first portal's coordinates.
+     * Gets portal A's position.
      *
-     * @return coordinates of portal A, or {@code null} if inactive
+     * @return portal A coordinates, or null if inactive
      */
     public Point getPortalA() {
         return portalA == null ? null : new Point(portalA);
     }
 
     /**
-     * Returns a defensive copy of the second portal's coordinates.
+     * Gets portal B's position.
      *
-     * @return coordinates of portal B, or {@code null} if inactive
+     * @return portal B coordinates, or null if inactive
      */
     public Point getPortalB() {
         return portalB == null ? null : new Point(portalB);
     }
 
     /**
-     * Deactivates and clears both portals.
+     * Clears and deactivates both portals.
      */
     public void reset() {
         portalA = null;

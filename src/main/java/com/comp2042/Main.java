@@ -5,17 +5,22 @@ import javafx.application.Application;
 import javafx.stage.Stage;
 
 /**
- * JavaFX {@link Application} entry point responsible for initializing
- * the {@link ViewManager} and displaying the main menu stage.
+ * Main JavaFX application class that sets up the view manager and opens the menu.
  */
 public class Main extends Application {
 
     private static ViewManager viewManager;
 
     /**
-     * Initializes the shared view manager and opens the main menu window.
+     * Default constructor required by JavaFX.
+     */
+    public Main() {
+    }
+
+    /**
+     * Initializes the view manager and shows the main menu window.
      *
-     * @param primaryStage the primary stage created by the JavaFX runtime
+     * @param primaryStage primary stage provided by JavaFX
      */
     @Override
     public void start(Stage primaryStage) {
@@ -24,7 +29,7 @@ public class Main extends Application {
     }
 
     /**
-     * Starts the JavaFX application runtime.
+     * Launches the JavaFX runtime.
      *
      * @param args command-line arguments
      */
@@ -33,9 +38,9 @@ public class Main extends Application {
     }
 
     /**
-     * Returns the shared {@link ViewManager} instance used to manage stages.
+     * Gets the shared view manager.
      *
-     * @return the active {@link ViewManager}
+     * @return active ViewManager instance
      */
     public static ViewManager getViewManager() {
         return viewManager;

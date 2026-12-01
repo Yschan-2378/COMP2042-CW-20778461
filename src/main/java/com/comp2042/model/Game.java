@@ -1,8 +1,7 @@
 package com.comp2042.model;
 
 /**
- * Encapsulates core game configuration, scoring state, difficulty speed,
- * win condition, and the active {@link PortalPair}.
+ * Holds the board dimensions, difficulty settings, score, and active portals for a round.
  */
 public class Game {
 
@@ -18,12 +17,12 @@ public class Game {
     private final PortalPair portalPair;
 
     /**
-     * Initializes a new game configuration from the selected board dimensions and difficulty.
+     * Creates a game configuration for the selected grid size and difficulty.
      *
-     * @param x          grid width in tiles
-     * @param y          grid height in tiles
-     * @param powerUp    {@code true} to enable power-up coins and wormhole portals
-     * @param difficulty difficulty code ({@code 'E'}, {@code 'N'}, or {@code 'H'})
+     * @param x          board width in tiles
+     * @param y          board height in tiles
+     * @param powerUp    true if power-up coins are enabled
+     * @param difficulty difficulty code ('E', 'N', or 'H')
      */
     public Game(int x, int y, boolean powerUp, char difficulty) {
         if (difficulty == 'E') {
@@ -51,50 +50,50 @@ public class Game {
     }
 
     /**
-     * Checks whether the player has collected enough coins to win the game.
+     * Checks if the player has eaten enough coins to win.
      *
-     * @return {@code true} if the collected coin count equals the win threshold
+     * @return true if the round is won
      */
     public boolean gameWon() {
         return score == maxScore;
     }
 
     /**
-     * Increments the collected coin counter by one.
+     * Increments the number of coins collected.
      */
     public void incScore() {
         score++;
     }
 
     /**
-     * Reduces the maximum win threshold to account for obstacles placed on the board.
+     * Lowers the target coin count when obstacles take up board space.
      *
-     * @param num number of active obstacle tiles
+     * @param num total number of obstacle tiles
      */
     public void decMaxScore(int num) {
         this.maxScore -= (num - 1);
     }
 
     /**
-     * Returns the board width in tiles.
+     * Gets the board width in tiles.
      *
-     * @return grid width
+     * @return board width
      */
     public int getWidth() {
         return width;
     }
 
     /**
-     * Returns the board height in tiles.
+     * Gets the board height in tiles.
      *
-     * @return grid height
+     * @return board height
      */
     public int getHeight() {
         return height;
     }
 
     /**
-     * Resets both the collected coin count and total score points to zero.
+     * Resets the coin count and point score to zero.
      */
     public void resetScore() {
         score = 0;
@@ -102,7 +101,7 @@ public class Game {
     }
 
     /**
-     * Returns the pixel size multiplier per grid tile.
+     * Gets the pixel size of a single grid tile.
      *
      * @return tile size in pixels
      */
@@ -111,54 +110,54 @@ public class Game {
     }
 
     /**
-     * Adds points to the player's current score.
+     * Adds points to the current score.
      *
-     * @param n number of points to add
+     * @param n points to add
      */
     public void addPoints(int n) {
         scorePoints += n;
     }
 
     /**
-     * Returns the player's current score in points.
+     * Gets the player's current score in points.
      *
-     * @return current score points
+     * @return current score
      */
     public int getScorePoints() {
         return scorePoints;
     }
 
     /**
-     * Checks whether power-up coins are enabled for this session.
+     * Checks whether power-up coins are enabled.
      *
-     * @return {@code true} if power-ups are enabled
+     * @return true if power-ups are on
      */
     public boolean isPowerUp() {
         return powerUp;
     }
 
     /**
-     * Returns the base game loop tick rate for the chosen difficulty.
+     * Gets the base tick speed for the chosen difficulty.
      *
-     * @return base animation speed
+     * @return base speed
      */
     public double getSpeed() {
         return speed;
     }
 
     /**
-     * Checks whether border-wrapping is enabled by default (Easy mode).
+     * Checks whether borders wrap around by default.
      *
-     * @return {@code true} if borders wrap around
+     * @return true in Easy mode
      */
     public boolean isNoBorder() {
         return noBorder;
     }
 
     /**
-     * Returns the {@link PortalPair} associated with this game session.
+     * Gets the portal pair manager for this round.
      *
-     * @return the game's portal manager
+     * @return active PortalPair
      */
     public PortalPair getPortalPair() {
         return portalPair;

@@ -3,7 +3,7 @@ package com.comp2042.model;
 import java.util.Random;
 
 /**
- * Simple Factory responsible for instantiating standard and power-up {@link Coin} subclasses.
+ * Factory class for creating regular and power-up coins.
  */
 public class CoinFactory {
 
@@ -13,13 +13,12 @@ public class CoinFactory {
     }
 
     /**
-     * Creates a coin appropriate for the current game mode, randomly selecting a power-up
-     * subtype when power-ups are enabled.
+     * Creates a standard coin, or a random power-up coin if power-ups are enabled.
      *
-     * @param game     the current game configuration
-     * @param snek     the player snake to avoid when spawning
-     * @param obstacle active obstacles to avoid when spawning
-     * @return a newly instantiated {@link Coin}
+     * @param game     game settings
+     * @param snek     current snake
+     * @param obstacle current obstacles
+     * @return newly created coin
      */
     public static Coin createCoin(Game game, Snake snek, Obstacle obstacle) {
         if (!game.isPowerUp()) {
@@ -31,14 +30,14 @@ public class CoinFactory {
     }
 
     /**
-     * Deterministically instantiates a {@link Coin} subtype based on an integer roll ({@code 0..9}).
+     * Creates a specific coin type based on a roll from 0 to 9.
      *
-     * @param roll     selector determining which coin type to create
-     * @param width    grid width in tiles
-     * @param height   grid height in tiles
-     * @param snek     the player snake to avoid
-     * @param obstacle active obstacles to avoid
-     * @return the corresponding {@link Coin} instance
+     * @param roll     number from 0 to 9 choosing the coin type
+     * @param width    board width
+     * @param height   board height
+     * @param snek     current snake
+     * @param obstacle current obstacles
+     * @return the created coin
      */
     public static Coin createCoinByRoll(int roll, int width, int height, Snake snek, Obstacle obstacle) {
         switch (roll) {
