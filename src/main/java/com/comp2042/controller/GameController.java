@@ -18,6 +18,10 @@ import javafx.util.Duration;
 
 import java.awt.Point;
 
+/**
+ * Controls the active game loop, keyboard input, coin effects, wormhole teleportation,
+ * high-score updates, and game reset/navigation state.
+ */
 public class GameController {
     private Snake snek;
     private Coin coin;
@@ -30,6 +34,16 @@ public class GameController {
     private static KeyCode lastKey = KeyCode.LEFT;
     private boolean keyPressed = false;
 
+    /**
+     * Creates a controller for a game session and configures the tick animation rate.
+     *
+     * @param snek     the player snake model
+     * @param coin     the initial coin on the board
+     * @param game     the game state and rules model
+     * @param gameView the canvas and HUD view
+     * @param obstacle the obstacle manager
+     * @param stage    the active JavaFX game stage
+     */
     public GameController(Snake snek, Coin coin, Game game, GameView gameView, Obstacle obstacle, Stage stage) {
         this.snek = snek;
         this.coin = coin;
@@ -92,6 +106,12 @@ public class GameController {
         gameView.updateScoreLabel();
     }));
 
+    /**
+     * Processes keyboard controls for movement (arrow keys), pause ({@code P}),
+     * restart ({@code TAB}), fullscreen toggle ({@code +}/{@code -}), and menu return ({@code ESC}).
+     *
+     * @param event the JavaFX key press event
+     */
     public void handle(KeyEvent event) {
         if (event.getCode().isArrowKey() && !game.gameWon()) {
             animation.play();
@@ -157,6 +177,7 @@ public class GameController {
         obstacle.reset();
         game.getPortalPair().reset();
         gameView.clearTurns();
+
         gameView.gameWon();
         gameView.gameOver(snek);
         gameView.updateScoreLabel();
@@ -174,10 +195,20 @@ public class GameController {
         coin = CoinFactory.createCoin(game, snek, obstacle);
     }
 
+    /**
+     * Returns the current movement direction key.
+     *
+     * @return current {@link KeyCode}
+     */
     public static KeyCode getKey() {
         return key;
     }
 
+    /**
+     * Returns the previous movement direction key before the latest turn.
+     *
+     * @return previous {@link KeyCode}
+     */
     public static KeyCode getLastKey() {
         return lastKey;
     }

@@ -27,6 +27,10 @@ import javafx.stage.Stage;
 
 import java.awt.Point;
 
+/**
+ * Renders the game board, snake sprites, coins, obstacles, wormhole portals,
+ * and HUD overlays (score, best score, win/game-over banners) onto a JavaFX {@link Canvas}.
+ */
 public class GameView {
 
     private static final Color BOARD_LIGHT = Color.web("feffe4");
@@ -60,11 +64,21 @@ public class GameView {
     private boolean fullsize = false;
     private int[][] turnArray;
 
+    /**
+     * Creates a view bound to the given game configuration.
+     * @param game the {@link Game} model supplying board dimensions and state
+     */
     public GameView(Game game) {
         this.game = game;
         this.turnArray = new int[game.getWidth()][game.getHeight()];
     }
 
+    /**
+     * Initializes the canvas, HUD labels, stylesheets, and initial board render.
+     * @param scene the gameplay {@link Scene}
+     * @param snek  the initial {@link Snake}
+     * @param coin  the initial {@link Coin}
+     */
     public void makeScene(Scene scene, Snake snek, Coin coin) {
         gridCanvas = new Canvas(scene.getWidth(), scene.getHeight());
         initX = scene.getWidth();
@@ -91,6 +105,14 @@ public class GameView {
         scoreLabel.setVisible(true);
     }
 
+    /**
+     * Toggles fullscreen mode and rescales the canvas and overlay labels to fit the display.
+     * @param fullScreen   {@code true} to enter fullscreen, {@code false} to restore default size
+     * @param primaryStage the active game stage
+     * @param obstacle     current obstacle state to redraw
+     * @param snek         current snake state to redraw
+     * @param coin         current coin state to redraw
+     */
     public void scaleToFullscreen(boolean fullScreen, Stage primaryStage, Obstacle obstacle, Snake snek, Coin coin) {
         primaryStage.setFullScreen(fullScreen);
 
@@ -149,6 +171,13 @@ public class GameView {
         gc.strokeOval(px + 4 * fullScale, py + 4 * fullScale, tile - 8 * fullScale, tile - 8 * fullScale);
     }
 
+    /**
+     * Redraws the checkerboard arena, active wormhole portals, coin, snake segments, and obstacles.
+     * @param coin     the active coin
+     * @param snek     the player snake
+     * @param obstacle the obstacle manager
+     * @param gc       the canvas {@link GraphicsContext}
+     */
     public void drawGrid(Coin coin, Snake snek, Obstacle obstacle, GraphicsContext gc) {
         double tile = game.getMultiplier() * fullScale;
         drawBoardBackground(gc);
@@ -247,6 +276,10 @@ public class GameView {
         gc.drawImage(rotatedImage, (point.x * game.getMultiplier()) * fullScale, (point.y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale + fullScale, game.getMultiplier() * fullScale + fullScale);
     }
 
+    /**
+     * Records the corner rotation index at the snake's current head tile for curved body rendering.
+     * @param snek the player snake
+     */
     public void turnDir(Snake snek) {
         if ((GameController.getLastKey() == KeyCode.LEFT && GameController.getKey() == KeyCode.UP) || (GameController.getLastKey() == KeyCode.DOWN && GameController.getKey() == KeyCode.RIGHT)) {
             turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 2;
@@ -261,10 +294,17 @@ public class GameView {
         }
     }
 
+    /**
+     * Clears all stored corner turn markers when starting a fresh round.
+     */
     public void clearTurns() {
         turnArray = new int[game.getWidth()][game.getHeight()];
     }
 
+    /**
+     * Updates visibility of the game-over banner based on whether the snake is dead.
+     * @param snek the player snake
+     */
     public void gameOver(Snake snek) {
         if (snek.getDead() && !gameOverVis) {
             gameOverVis = true;
@@ -275,6 +315,9 @@ public class GameView {
         }
     }
 
+    /**
+     * Updates visibility of the victory banner based on whether the game win condition is met.
+     */
     public void gameWon() {
         if (game.gameWon() && !gameWonVis) {
             gameWonVis = true;
@@ -285,27 +328,50 @@ public class GameView {
         }
     }
 
+    /**
+     * Refreshes the HUD label with the current score and persisted best score.
+     */
     public void updateScoreLabel() {
         scoreLabel.setText("Score: " + game.getScorePoints()
                 + "   |   Best: " + HighScoreManager.getInstance().getHighScore());
     }
 
+    /**
+     * Returns the canvas used to render the game board.
+     * @return the game board {@link Canvas}
+     */
     public Canvas getGridCanvas() {
         return gridCanvas;
     }
 
+    /**
+     * Returns the graphics context associated with the game canvas.
+     * @return the canvas {@link GraphicsContext}
+     */
     public GraphicsContext getGc() {
         return gc;
     }
 
+    /**
+     * Returns the game-over banner label.
+     * @return the game-over {@link Label}
+     */
     public Label getGameOverLabel() {
         return gameOverLabel;
     }
 
+    /**
+     * Returns the victory banner label.
+     * @return the game-won {@link Label}
+     */
     public Label getGameWonLabel() {
         return gameWonLabel;
     }
 
+    /**
+     * Returns the HUD label displaying the current score and best score.
+     * @return the score {@link Label}
+     */
     public Label getScoreLabel() {
         return scoreLabel;
     }
