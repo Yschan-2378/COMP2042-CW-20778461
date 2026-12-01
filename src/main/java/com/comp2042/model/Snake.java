@@ -15,7 +15,7 @@ public class Snake {
     private boolean ignoreBorders = false;
     private boolean noBorder;
     private Obstacle obstacle;
-    private int snakeDir = 270;
+    private int snakeDir = Direction.LEFT.getAngle();
 
     /**
      * Spawns the snake in the middle of the grid facing left.
@@ -37,74 +37,30 @@ public class Snake {
     /**
      * Moves the snake one tile and checks for wall, obstacle, and self-collisions.
      *
-     * @param dir direction ('U', 'D', 'L', or 'R')
+     * @param dir movement direction
      */
-    public void move(char dir) {
-        body.add(new Point(head));
-        switch (dir) {
-            case 'U':
-                snakeDir = 0;
-                head.translate(0, -1);
-                if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
-                    head.translate(0, 1);
-                    dead = true;
-                } else if (borderControl() && (ignoreBorders || noBorder)) {
-                    head.setLocation(head.getX(), gy - 1);
-                }
-                break;
+    public void move(Direction dir) {
+        Point previousHead = new Point(head);
+        body.add(previousHead);
+        snakeDir = dir.getAngle();
+        head.translate(dir.getDx(), dir.getDy());
 
-            case 'D':
-                snakeDir = 180;
-                head.translate(0, 1);
-                if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
-                    head.translate(0, -1);
-                    dead = true;
-                } else if (borderControl() && (ignoreBorders || noBorder)) {
-                    head.setLocation(head.getX(), 0);
-                }
-                break;
+        if (borderControl()) {
+            if (ignoreBorders || noBorder) {
+                head.setLocation((head.x + gx) % gx, (head.y + gy) % gy);
+            } else {
+                head.setLocation(previousHead);
+                dead = true;
+            }
+        }
 
-            case 'L':
-                snakeDir = 270;
-                head.translate(-1, 0);
-                if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
-                    head.translate(1, 0);
-                    dead = true;
-                } else if (borderControl() && (ignoreBorders || noBorder)) {
-                    head.setLocation(gx - 1, head.getY());
-                }
-                break;
-
-            case 'R':
-                snakeDir = 90;
-                head.translate(1, 0);
-                if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
-                    head.translate(-1, 0);
-                    dead = true;
-                } else if (borderControl() && (ignoreBorders || noBorder)) {
-                    head.setLocation(0, head.getY());
-                }
-                break;
+        if (!dead && obstacle.getObstacles().contains(head)) {
+            head.setLocation(previousHead);
+            dead = true;
         }
 
         if (body.size() > 4 && hitSelf() && !body.get(0).equals(head)) {
             dead = true;
-        }
-    }
-
-    /**
-     * Gets the rotation angle for a body segment based on the previous segment.
-     *
-     * @param bodyCount segment index
-     * @return 270 if horizontal, 0 if vertical
-     */
-    public int getBodyDir(int bodyCount) {
-        if (bodyCount == 0) {
-            return 0;
-        } else if (body.get(bodyCount).getY() == body.get(bodyCount - 1).getY()) {
-            return 270;
-        } else {
-            return 0;
         }
     }
 

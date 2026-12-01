@@ -9,6 +9,7 @@ import java.util.Random;
 public class Coin {
     private Point pos;
     private final int points;
+    private final CoinType type;
 
     /**
      * Spawns a standard coin worth 5 points.
@@ -19,20 +20,22 @@ public class Coin {
      * @param obstacle current obstacles
      */
     public Coin(int x, int y, Snake snek, Obstacle obstacle) {
-        this(x, y, snek, obstacle, 5);
+        this(x, y, snek, obstacle, 5, CoinType.STANDARD);
     }
 
     /**
-     * Spawns a coin with a custom point value on a free tile.
+     * Spawns a coin with a custom point value and type on a free tile.
      *
      * @param x        board width
      * @param y        board height
      * @param snek     current snake
      * @param obstacle current obstacles
      * @param points   points awarded when eaten
+     * @param type     coin category
      */
-    protected Coin(int x, int y, Snake snek, Obstacle obstacle, int points) {
+    protected Coin(int x, int y, Snake snek, Obstacle obstacle, int points, CoinType type) {
         this.points = points;
+        this.type = type;
         int tx;
         int ty;
         Random rnd = new Random();
@@ -80,5 +83,14 @@ public class Coin {
      */
     public int getPoints() {
         return points;
+    }
+
+    /**
+     * Gets the category of this coin.
+     *
+     * @return coin type
+     */
+    public CoinType getType() {
+        return type;
     }
 }

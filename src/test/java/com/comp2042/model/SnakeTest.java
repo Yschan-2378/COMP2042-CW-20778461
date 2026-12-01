@@ -27,7 +27,6 @@ class SnakeTest {
         assertFalse(snake.getDead());
         assertEquals(270, snake.getSnakeDir());
 
-        // Verify defensive copying on getHead() and getBody()
         Point mutatedHead = snake.getHead();
         mutatedHead.translate(99, 99);
         assertEquals(new Point(10, 10), snake.getHead());
@@ -39,43 +38,51 @@ class SnakeTest {
 
     @Test
     void testDirectionalMovementAndHeadRotation() {
-        snake.move('L');
+        snake.move(Direction.LEFT);
         assertEquals(new Point(9, 10), snake.getHead());
         assertEquals(270, snake.getSnakeDir());
 
-        snake.move('U');
+        snake.move(Direction.UP);
         assertEquals(new Point(9, 9), snake.getHead());
         assertEquals(0, snake.getSnakeDir());
 
-        snake.move('R');
+        snake.move(Direction.RIGHT);
         assertEquals(new Point(10, 9), snake.getHead());
         assertEquals(90, snake.getSnakeDir());
 
-        snake.move('D');
+        snake.move(Direction.DOWN);
         assertEquals(new Point(10, 10), snake.getHead());
         assertEquals(180, snake.getSnakeDir());
     }
 
     @Test
+    void testOppositeDirectionCheck() {
+        assertTrue(Direction.LEFT.isOpposite(Direction.RIGHT));
+        assertTrue(Direction.UP.isOpposite(Direction.DOWN));
+        assertFalse(Direction.LEFT.isOpposite(Direction.UP));
+        assertFalse(Direction.RIGHT.isOpposite(null));
+    }
+
+    @Test
     void testWallCollisionKillsSnakeWhenBordersActive() {
-        Snake smallBoardSnake = new Snake(4, 4, false, obstacle); // starts at (2, 2)
-        smallBoardSnake.move('L'); // (1, 2)
-        smallBoardSnake.move('L'); // (0, 2)
+        Snake smallBoardSnake = new Snake(4, 4, false, obstacle);
+        smallBoardSnake.move(Direction.LEFT);
+        smallBoardSnake.move(Direction.LEFT);
         assertFalse(smallBoardSnake.getDead());
 
-        smallBoardSnake.move('L'); // (-1, 2) -> hits left border
+        smallBoardSnake.move(Direction.LEFT);
         assertTrue(smallBoardSnake.getDead());
         assertEquals(new Point(0, 2), smallBoardSnake.getHead());
     }
 
     @Test
     void testBorderWrapAroundWithIgnoreBordersPowerUp() {
-        Snake smallBoardSnake = new Snake(4, 4, false, obstacle); // starts at (2, 2)
+        Snake smallBoardSnake = new Snake(4, 4, false, obstacle);
         smallBoardSnake.setIgnoreBorders(true);
 
-        smallBoardSnake.move('L'); // (1, 2)
-        smallBoardSnake.move('L'); // (0, 2)
-        smallBoardSnake.move('L'); // wraps to (3, 2)
+        smallBoardSnake.move(Direction.LEFT);
+        smallBoardSnake.move(Direction.LEFT);
+        smallBoardSnake.move(Direction.LEFT);
         assertFalse(smallBoardSnake.getDead());
         assertEquals(new Point(3, 2), smallBoardSnake.getHead());
     }

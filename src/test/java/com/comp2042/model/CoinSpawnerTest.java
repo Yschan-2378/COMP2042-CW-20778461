@@ -7,40 +7,53 @@ import java.awt.Point;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class CoinAndFactoryTest {
+class CoinSpawnerTest {
 
     private Game game;
     private Obstacle obstacle;
     private Snake snake;
+    private CoinSpawner spawner;
 
     @BeforeEach
     void setUp() {
-        game = new Game(20, 20, true, 'N');
+        game = new Game(20, 20, true, Difficulty.NORMAL);
         obstacle = new Obstacle(20, 20);
         snake = new Snake(20, 20, false, obstacle);
+        spawner = CoinSpawner.createDefault();
     }
 
     @Test
-    void testCoinFactoryDeterministicCreationByRoll() {
-        Coin gold = CoinFactory.createCoinByRoll(1, 20, 20, snake, obstacle);
-        assertInstanceOf(GoldCoin.class, gold);
-        assertEquals(15, gold.getPoints());
+    void testDefaultWeightedTableDeterministicRolls() {
+        assertEquals(10, spawner.getTotalWeight());
 
-        Coin rainbow = CoinFactory.createCoinByRoll(2, 20, 20, snake, obstacle);
-        assertInstanceOf(RainbowCoin.class, rainbow);
-        assertEquals(5.0, rainbow.getSpeedModifier());
-
-        Coin blue = CoinFactory.createCoinByRoll(3, 20, 20, snake, obstacle);
-        assertInstanceOf(BlueCoin.class, blue);
-        assertEquals(5, blue.getPoints());
-
-        Coin silver = CoinFactory.createCoinByRoll(4, 20, 20, snake, obstacle);
-        assertInstanceOf(SilverCoin.class, silver);
-
-        Coin standard = CoinFactory.createCoinByRoll(0, 20, 20, snake, obstacle);
+        Coin standard = spawner.spawnByRoll(0, 20, 20, snake, obstacle);
         assertEquals(Coin.class, standard.getClass());
+        assertEquals(CoinType.STANDARD, standard.getType());
         assertEquals(5, standard.getPoints());
         assertEquals(0.0, standard.getSpeedModifier());
+
+        Coin gold = spawner.spawnByRoll(4, 20, 20, snake, obstacle);
+        assertInstanceOf(GoldCoin.class, gold);
+        assertEquals(CoinType.GOLD, gold.getType());
+        assertEquals(15, gold.getPoints());
+
+        Coin rainbow = spawner.spawnByRoll(5, 20, 20, snake, obstacle);
+        assertInstanceOf(RainbowCoin.class, rainbow);
+        assertEquals(CoinType.RAINBOW, rainbow.getType());
+        assertEquals(5.0, rainbow.getSpeedModifier());
+
+        Coin blue = spawner.spawnByRoll(6, 20, 20, snake, obstacle);
+        assertInstanceOf(BlueCoin.class, blue);
+        assertEquals(CoinType.BLUE, blue.getType());
+        assertEquals(5, blue.getPoints());
+
+        Coin silver = spawner.spawnByRoll(7, 20, 20, snake, obstacle);
+        assertInstanceOf(SilverCoin.class, silver);
+        assertEquals(CoinType.SILVER, silver.getType());
+
+        Coin portal = spawner.spawnByRoll(8, 20, 20, snake, obstacle);
+        assertInstanceOf(PortalCoin.class, portal);
+        assertEquals(CoinType.PORTAL, portal.getType());
     }
 
     @Test
@@ -49,8 +62,21 @@ class CoinAndFactoryTest {
         obstacle.newObstacles(snake, seedCoin, 3);
         assertFalse(obstacle.getObstacles().isEmpty());
 
-        Coin fallbackCoin = CoinFactory.createCoinByRoll(4, 20, 20, snake, obstacle);
+        Coin fallbackCoin = spawner.spawnByRoll(7, 20, 20, snake, obstacle);
         assertEquals(Coin.class, fallbackCoin.getClass());
+    }
+
+    @Test
+    void testCustomCoinRegistrationExtendsSpawnerWithoutModifyingLogic() {
+        CoinSpawner customSpawner = new CoinSpawner();
+        customSpawner.register(3, obs -> true, GoldCoin::new);
+        assertEquals(3, customSpawner.getTotalWeight());
+
+        Coin spawned = customSpawner.spawn(game, snake, obstacle);
+        assertInstanceOf(GoldCoin.class, spawned);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> customSpawner.register(0, obs -> true, Coin::new));
     }
 
     @Test

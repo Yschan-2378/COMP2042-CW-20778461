@@ -2,7 +2,8 @@ package com.comp2042.controller;
 
 import com.comp2042.Main;
 import com.comp2042.model.Coin;
-import com.comp2042.model.CoinFactory;
+import com.comp2042.model.CoinSpawner;
+import com.comp2042.model.Direction;
 import com.comp2042.model.Game;
 import com.comp2042.model.HighScoreManager;
 import com.comp2042.model.Obstacle;
@@ -24,13 +25,14 @@ import java.awt.Point;
 public class GameController {
     private Snake snek;
     private Coin coin;
-    private GameView gameView;
-    private Game game;
-    private Stage stage;
-    private Obstacle obstacle;
+    private final GameView gameView;
+    private final Game game;
+    private final Stage stage;
+    private final Obstacle obstacle;
+    private final CoinSpawner coinSpawner = CoinSpawner.createDefault();
+    private final Timeline animation;
 
-    private static KeyCode key = KeyCode.LEFT;
-    private static KeyCode lastKey = KeyCode.LEFT;
+    private Direction direction = Direction.LEFT;
     private boolean keyPressed = false;
 
     /**
@@ -51,59 +53,51 @@ public class GameController {
         this.stage = stage;
         this.obstacle = obstacle;
 
-        key = KeyCode.LEFT;
-        lastKey = KeyCode.LEFT;
-
-        animation.setCycleCount(Animation.INDEFINITE);
-        animation.setRate(game.getSpeed());
+        this.animation = createAnimation();
+        this.animation.setCycleCount(Animation.INDEFINITE);
+        this.animation.setRate(game.getSpeed());
     }
 
-    private final Timeline animation = new Timeline(new KeyFrame(Duration.seconds(1), event -> {
-        if (snek.getDead()) {
-            return;
-        }
-
-        if (key.equals(KeyCode.LEFT)) {
-            snek.move('L');
-        } else if (key.equals(KeyCode.RIGHT)) {
-            snek.move('R');
-        } else if (key.equals(KeyCode.UP)) {
-            snek.move('U');
-        } else if (key.equals(KeyCode.DOWN)) {
-            snek.move('D');
-        }
-
-        if (!snek.getDead()) {
-            Point portalExit = game.getPortalPair().getExitIfEntered(snek.getHead());
-            if (portalExit != null) {
-                snek.teleportTo(portalExit);
-            }
-        }
-
-        if (!snek.getDead() && snek.ateCoin(coin)) {
-            powerCoin();
-            game.incScore();
-            HighScoreManager.getInstance().updateHighScore(game.getScorePoints());
-            if (game.gameWon()) {
-                this.animation.stop();
-                gameView.drawGrid(coin, snek, obstacle, gameView.getGc());
-                gameView.gameWon();
-                gameView.updateScoreLabel();
+    private Timeline createAnimation() {
+        return new Timeline(new KeyFrame(Duration.seconds(1), event -> {
+            if (snek.getDead()) {
                 return;
             }
-            newCoin();
-        }
 
-        keyPressed = false;
+            snek.move(direction);
 
-        if (!snek.getDead() || snek.hitSelf()) {
-            gameView.drawGrid(coin, snek, obstacle, gameView.getGc());
-        }
+            if (!snek.getDead()) {
+                Point portalExit = game.getPortalPair().getExitIfEntered(snek.getHead());
+                if (portalExit != null) {
+                    snek.teleportTo(portalExit);
+                }
+            }
 
-        gameView.gameWon();
-        gameView.gameOver(snek);
-        gameView.updateScoreLabel();
-    }));
+            if (!snek.getDead() && snek.ateCoin(coin)) {
+                powerCoin();
+                game.incScore();
+                HighScoreManager.getInstance().updateHighScore(game.getScorePoints());
+                if (game.gameWon()) {
+                    animation.stop();
+                    gameView.drawGrid(coin, snek, obstacle, gameView.getGc());
+                    gameView.gameWon();
+                    gameView.updateScoreLabel();
+                    return;
+                }
+                newCoin();
+            }
+
+            keyPressed = false;
+
+            if (!snek.getDead() || snek.hitSelf()) {
+                gameView.drawGrid(coin, snek, obstacle, gameView.getGc());
+            }
+
+            gameView.gameWon();
+            gameView.gameOver(snek);
+            gameView.updateScoreLabel();
+        }));
+    }
 
     /**
      * Handles key presses for movement, pause (P), restart (TAB), fullscreen (+/-), and menu (ESC).
@@ -111,15 +105,15 @@ public class GameController {
      * @param event key event from the scene
      */
     public void handle(KeyEvent event) {
-        if (event.getCode().isArrowKey() && !game.gameWon()) {
-            animation.play();
-        }
-
-        if (valKey(event.getCode()) && !keyPressed) {
-            lastKey = key;
-            key = event.getCode();
-            keyPressed = true;
-            gameView.turnDir(snek);
+        Direction nextDir = toDirection(event.getCode());
+        if (nextDir != null) {
+            if (!game.gameWon()) {
+                animation.play();
+            }
+            if (!keyPressed && !nextDir.isOpposite(direction)) {
+                direction = nextDir;
+                keyPressed = true;
+            }
         }
 
         if (event.getCode().equals(KeyCode.P)) {
@@ -144,18 +138,19 @@ public class GameController {
 
         if (event.getCode().equals(KeyCode.ESCAPE)) {
             animation.stop();
-            Main.getViewManager().initalizeMainMenu();
+            Main.getViewManager().initializeMainMenu();
             Main.getViewManager().getGameStage().close();
         }
     }
 
-    private boolean valKey(KeyCode key) {
-        if (!key.isArrowKey()) return false;
-        if (key.equals(KeyCode.LEFT)) return !GameController.key.equals(KeyCode.RIGHT);
-        if (key.equals(KeyCode.RIGHT)) return !GameController.key.equals(KeyCode.LEFT);
-        if (key.equals(KeyCode.DOWN)) return !GameController.key.equals(KeyCode.UP);
-        if (key.equals(KeyCode.UP)) return !GameController.key.equals(KeyCode.DOWN);
-        return false;
+    private Direction toDirection(KeyCode code) {
+        return switch (code) {
+            case UP -> Direction.UP;
+            case DOWN -> Direction.DOWN;
+            case LEFT -> Direction.LEFT;
+            case RIGHT -> Direction.RIGHT;
+            default -> null;
+        };
     }
 
     private void reset() {
@@ -166,12 +161,11 @@ public class GameController {
         coin = new Coin(game.getWidth(), game.getHeight(), snek, obstacle);
 
         animation.setRate(game.getSpeed());
-        key = KeyCode.LEFT;
+        direction = Direction.LEFT;
         keyPressed = false;
         game.resetScore();
         obstacle.reset();
         game.getPortalPair().reset();
-        gameView.clearTurns();
 
         gameView.gameWon();
         gameView.gameOver(snek);
@@ -187,24 +181,15 @@ public class GameController {
     }
 
     private void newCoin() {
-        coin = CoinFactory.createCoin(game, snek, obstacle);
+        coin = coinSpawner.spawn(game, snek, obstacle);
     }
 
     /**
-     * Gets the current movement key.
+     * Gets the current movement direction.
      *
-     * @return active direction key
+     * @return active direction
      */
-    public static KeyCode getKey() {
-        return key;
-    }
-
-    /**
-     * Gets the previous movement key before the last turn.
-     *
-     * @return previous direction key
-     */
-    public static KeyCode getLastKey() {
-        return lastKey;
+    public Direction getDirection() {
+        return direction;
     }
 }

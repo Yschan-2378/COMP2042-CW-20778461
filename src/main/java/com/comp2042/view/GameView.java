@@ -1,12 +1,10 @@
 package com.comp2042.view;
 
-import com.comp2042.controller.GameController;
 import com.comp2042.model.*;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
-import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Region;
 import javafx.scene.paint.*;
 import javafx.stage.Screen;
@@ -14,16 +12,38 @@ import javafx.stage.Stage;
 
 import java.awt.Point;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Draws the game board, snake, coins, portals, obstacles, and HUD labels on a JavaFX canvas.
  */
 public class GameView {
 
+    private record CoinPalette(Color light, Color mid, Color dark, Color halo) {
+    }
+
     private static final Color TILE_INNER_DARK = Color.web("#040912", 0.55);
     private static final Color OBSTACLE_FILL = Color.web("#ff3b5c");
     private static final Color OBSTACLE_GLOW = Color.web("#ff3b5c", 0.35);
+
+    private static final Map<CoinType, CoinPalette> COIN_PALETTES = new EnumMap<>(CoinType.class);
+
+    static {
+        COIN_PALETTES.put(CoinType.STANDARD, new CoinPalette(
+                Color.web("#ff9eb5"), Color.web("#ff1e4d"), Color.web("#8f0024"), Color.web("#ff2a55", 0.48)));
+        COIN_PALETTES.put(CoinType.GOLD, new CoinPalette(
+                Color.web("#fff7cc"), Color.web("#ffd166"), Color.web("#b8860b"), Color.web("#ffd166", 0.40)));
+        COIN_PALETTES.put(CoinType.BLUE, new CoinPalette(
+                Color.web("#e0f7ff"), Color.web("#00d4ff"), Color.web("#005f99"), Color.web("#00d4ff", 0.42)));
+        COIN_PALETTES.put(CoinType.SILVER, new CoinPalette(
+                Color.web("#ffffff"), Color.web("#cbd5e1"), Color.web("#475569"), Color.web("#e2e8f0", 0.38)));
+        COIN_PALETTES.put(CoinType.RAINBOW, new CoinPalette(
+                Color.web("#ffffff"), Color.web("#ff4dff"), Color.web("#00d4ff"), Color.web("#ff4dff", 0.42)));
+        COIN_PALETTES.put(CoinType.PORTAL, new CoinPalette(
+                Color.web("#f3d9ff"), Color.web("#c77dff"), Color.web("#5a189a"), Color.web("#c77dff", 0.45)));
+    }
 
     private Canvas gridCanvas;
     private GraphicsContext gc;
@@ -39,7 +59,6 @@ public class GameView {
     private double initY;
     private double fullScale = 1;
     private boolean fullsize = false;
-    private int[][] turnArray;
 
     /**
      * Creates a view for the given game instance.
@@ -48,7 +67,6 @@ public class GameView {
      */
     public GameView(Game game) {
         this.game = game;
-        this.turnArray = new int[game.getWidth()][game.getHeight()];
     }
 
     /**
@@ -235,46 +253,11 @@ public class GameView {
         double cy = coin.getPos().y * tile + tile / 2.0;
         double r = tile * 0.38;
 
-        Color coreLight;
-        Color coreMid;
-        Color coreDark;
-        Color haloColor;
-
-        if (coin instanceof GoldCoin) {
-            coreLight = Color.web("#fff7cc");
-            coreMid = Color.web("#ffd166");
-            coreDark = Color.web("#b8860b");
-            haloColor = Color.web("#ffd166", 0.40);
-        } else if (coin instanceof BlueCoin) {
-            coreLight = Color.web("#e0f7ff");
-            coreMid = Color.web("#00d4ff");
-            coreDark = Color.web("#005f99");
-            haloColor = Color.web("#00d4ff", 0.42);
-        } else if (coin instanceof SilverCoin) {
-            coreLight = Color.web("#ffffff");
-            coreMid = Color.web("#cbd5e1");
-            coreDark = Color.web("#475569");
-            haloColor = Color.web("#e2e8f0", 0.38);
-        } else if (coin instanceof RainbowCoin) {
-            coreLight = Color.web("#ffffff");
-            coreMid = Color.web("#ff4dff");
-            coreDark = Color.web("#00d4ff");
-            haloColor = Color.web("#ff4dff", 0.42);
-        } else if (coin instanceof PortalCoin) {
-            coreLight = Color.web("#f3d9ff");
-            coreMid = Color.web("#c77dff");
-            coreDark = Color.web("#5a189a");
-            haloColor = Color.web("#c77dff", 0.45);
-        } else {
-            coreLight = Color.web("#ff9eb5");
-            coreMid = Color.web("#ff1e4d");
-            coreDark = Color.web("#8f0024");
-            haloColor = Color.web("#ff2a55", 0.48);
-        }
+        CoinPalette palette = COIN_PALETTES.getOrDefault(coin.getType(), COIN_PALETTES.get(CoinType.STANDARD));
 
         RadialGradient halo = new RadialGradient(
                 0, 0, cx, cy, tile * 0.72, false, CycleMethod.NO_CYCLE,
-                new Stop(0.0, haloColor),
+                new Stop(0.0, palette.halo()),
                 new Stop(1.0, Color.TRANSPARENT)
         );
         gc.setFill(halo);
@@ -282,9 +265,9 @@ public class GameView {
 
         RadialGradient bodyGrad = new RadialGradient(
                 0, 0, cx - r * 0.3, cy - r * 0.3, r * 1.25, false, CycleMethod.NO_CYCLE,
-                new Stop(0.0, coreLight),
-                new Stop(0.55, coreMid),
-                new Stop(1.0, coreDark)
+                new Stop(0.0, palette.light()),
+                new Stop(0.55, palette.mid()),
+                new Stop(1.0, palette.dark())
         );
         gc.setFill(bodyGrad);
         gc.fillOval(cx - r, cy - r, r * 2, r * 2);
@@ -292,7 +275,7 @@ public class GameView {
         gc.setFill(Color.web("#ffffff", 0.75));
         gc.fillOval(cx - r * 0.45, cy - r * 0.55, r * 0.45, r * 0.3);
 
-        if (coin.getClass() == Coin.class) {
+        if (coin.getType() == CoinType.STANDARD) {
             gc.setStroke(Color.web("#9ef01a"));
             gc.setLineWidth(1.5 * fullScale);
             gc.strokeLine(cx, cy - r, cx + r * 0.25, cy - r * 1.35);
@@ -300,7 +283,7 @@ public class GameView {
             gc.fillOval(cx + r * 0.05, cy - r * 1.3, r * 0.55, r * 0.28);
         }
 
-        if (coin instanceof PortalCoin) {
+        if (coin.getType() == CoinType.PORTAL) {
             drawPortalRing(gc, coin.getPos(), Color.MEDIUMPURPLE, Color.PLUM, tile);
         }
     }
@@ -473,32 +456,6 @@ public class GameView {
         gc.fillPolygon(rightEyeX, rightEyeY, 4);
 
         gc.restore();
-    }
-
-    /**
-     * Records a corner turn marker at the snake's current head position.
-     *
-     * @param snek player snake
-     */
-    public void turnDir(Snake snek) {
-        if ((GameController.getLastKey() == KeyCode.LEFT && GameController.getKey() == KeyCode.UP) || (GameController.getLastKey() == KeyCode.DOWN && GameController.getKey() == KeyCode.RIGHT)) {
-            turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 2;
-        } else if ((GameController.getLastKey() == KeyCode.LEFT && GameController.getKey() == KeyCode.DOWN) || (GameController.getLastKey() == KeyCode.UP && GameController.getKey() == KeyCode.RIGHT)) {
-            turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 3;
-        } else if ((GameController.getLastKey() == KeyCode.RIGHT && GameController.getKey() == KeyCode.UP) || (GameController.getLastKey() == KeyCode.DOWN && GameController.getKey() == KeyCode.LEFT)) {
-            turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 1;
-        } else if ((GameController.getLastKey() == KeyCode.UP && GameController.getKey() == KeyCode.LEFT) || (GameController.getLastKey() == KeyCode.RIGHT && GameController.getKey() == KeyCode.DOWN)) {
-            turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 4;
-        } else {
-            turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 0;
-        }
-    }
-
-    /**
-     * Clears stored turn markers when restarting a round.
-     */
-    public void clearTurns() {
-        turnArray = new int[game.getWidth()][game.getHeight()];
     }
 
     /**

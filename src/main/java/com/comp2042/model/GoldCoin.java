@@ -14,6 +14,6 @@ public class GoldCoin extends Coin {
      * @param obstacle current obstacles
      */
     public GoldCoin(int x, int y, Snake snek, Obstacle obstacle) {
-        super(x, y, snek, obstacle, 15);
+        super(x, y, snek, obstacle, 15, CoinType.GOLD);
     }
 }

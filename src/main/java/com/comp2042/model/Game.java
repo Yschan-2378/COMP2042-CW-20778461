@@ -22,31 +22,17 @@ public class Game {
      * @param x          board width in tiles
      * @param y          board height in tiles
      * @param powerUp    true if power-up coins are enabled
-     * @param difficulty difficulty code ('E', 'N', or 'H')
+     * @param difficulty difficulty preset
      */
-    public Game(int x, int y, boolean powerUp, char difficulty) {
-        if (difficulty == 'E') {
-            speed = 8.5;
-            noBorder = true;
-        } else if (difficulty == 'N') {
-            speed = 8.5;
-            noBorder = false;
-        } else if (difficulty == 'H') {
-            speed = 13;
-            noBorder = false;
-        }
-
+    public Game(int x, int y, boolean powerUp, Difficulty difficulty) {
+        this.speed = difficulty.getSpeed();
+        this.noBorder = difficulty.isNoBorder();
         this.width = x;
         this.height = y;
         this.powerUp = powerUp;
         this.maxScore = (x * y) / 2;
         this.portalPair = new PortalPair(x, y);
-
-        if (height > 50) {
-            multiplier = 10;
-        } else {
-            multiplier = 20;
-        }
+        this.multiplier = (height > 50) ? 10 : 20;
     }
 
     /**

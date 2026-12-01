@@ -14,7 +14,7 @@ public class PortalCoin extends Coin {
      * @param obstacle current obstacles
      */
     public PortalCoin(int x, int y, Snake snek, Obstacle obstacle) {
-        super(x, y, snek, obstacle, 10);
+        super(x, y, snek, obstacle, 10, CoinType.PORTAL);
     }
 
     /**
