@@ -6,12 +6,12 @@ package com.comp2042.model;
 public class GoldCoin extends Coin {
 
     /**
-     * Creates a gold coin on a random unoccupied tile.
+     * Spawns a gold coin on an empty tile.
      *
-     * @param x        grid width in tiles
-     * @param y        grid height in tiles
-     * @param snek     the player snake to avoid
-     * @param obstacle active obstacles to avoid
+     * @param x        board width
+     * @param y        board height
+     * @param snek     current snake
+     * @param obstacle current obstacles
      */
     public GoldCoin(int x, int y, Snake snek, Obstacle obstacle) {
         super(x, y, snek, obstacle, 15);

@@ -1,28 +1,28 @@
 package com.comp2042.model;
 
 /**
- * Special coin worth 10 points that activates a linked pair of wormhole portals.
+ * Coin worth 10 points that spawns a linked pair of portals on the board.
  */
 public class PortalCoin extends Coin {
 
     /**
-     * Creates a portal coin on a random unoccupied tile.
+     * Spawns a portal coin on an empty tile.
      *
-     * @param x        grid width in tiles
-     * @param y        grid height in tiles
-     * @param snek     the player snake to avoid
-     * @param obstacle active obstacles to avoid
+     * @param x        board width
+     * @param y        board height
+     * @param snek     current snake
+     * @param obstacle current obstacles
      */
     public PortalCoin(int x, int y, Snake snek, Obstacle obstacle) {
         super(x, y, snek, obstacle, 10);
     }
 
     /**
-     * Awards 10 points and spawns a linked wormhole portal pair on the board.
+     * Adds 10 points and activates a new portal pair.
      *
-     * @param game     the current game state
-     * @param snek     the player snake
-     * @param obstacle the obstacle manager
+     * @param game     game state
+     * @param snek     player snake
+     * @param obstacle obstacle manager
      */
     @Override
     public void applyEffect(Game game, Snake snek, Obstacle obstacle) {

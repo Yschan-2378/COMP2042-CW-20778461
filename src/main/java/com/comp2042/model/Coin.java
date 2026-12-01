@@ -4,32 +4,32 @@ import java.awt.Point;
 import java.util.Random;
 
 /**
- * Base class representing a collectible coin on the grid with polymorphic gameplay effects.
+ * Standard collectible coin that spawns on an empty tile and adds points when eaten.
  */
 public class Coin {
     private Point pos;
     private final int points;
 
     /**
-     * Creates a standard coin worth 5 points on a random unoccupied tile.
+     * Spawns a standard coin worth 5 points.
      *
-     * @param x        grid width in tiles
-     * @param y        grid height in tiles
-     * @param snek     the player snake to avoid
-     * @param obstacle active obstacles to avoid
+     * @param x        board width
+     * @param y        board height
+     * @param snek     current snake
+     * @param obstacle current obstacles
      */
     public Coin(int x, int y, Snake snek, Obstacle obstacle) {
         this(x, y, snek, obstacle, 5);
     }
 
     /**
-     * Creates a coin with a custom point value on a random unoccupied tile.
+     * Spawns a coin with a custom point value on a free tile.
      *
-     * @param x        grid width in tiles
-     * @param y        grid height in tiles
-     * @param snek     the player snake to avoid
-     * @param obstacle active obstacles to avoid
-     * @param points   score points awarded when collected
+     * @param x        board width
+     * @param y        board height
+     * @param snek     current snake
+     * @param obstacle current obstacles
+     * @param points   points awarded when eaten
      */
     protected Coin(int x, int y, Snake snek, Obstacle obstacle, int points) {
         this.points = points;
@@ -45,36 +45,36 @@ public class Coin {
     }
 
     /**
-     * Applies this coin's score and special gameplay effect when collected.
+     * Applies this coin's score and any special effect when collected.
      *
-     * @param game     the current game state
-     * @param snek     the player snake
-     * @param obstacle the obstacle manager
+     * @param game     game state
+     * @param snek     player snake
+     * @param obstacle obstacle manager
      */
     public void applyEffect(Game game, Snake snek, Obstacle obstacle) {
         game.addPoints(points);
     }
 
     /**
-     * Returns the animation speed modifier applied after collecting this coin.
+     * Gets any temporary speed change applied after eating this coin.
      *
-     * @return speed delta (defaults to {@code 0.0})
+     * @return speed offset (0.0 by default)
      */
     public double getSpeedModifier() {
         return 0.0;
     }
 
     /**
-     * Returns a defensive copy of the coin's grid coordinates.
+     * Gets the coin's position on the grid.
      *
-     * @return coin position as a {@link Point}
+     * @return copy of the coin position
      */
     public Point getPos() {
         return new Point(pos);
     }
 
     /**
-     * Returns the point value awarded by this coin.
+     * Gets how many points this coin is worth.
      *
      * @return point value
      */

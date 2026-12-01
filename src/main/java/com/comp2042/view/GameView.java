@@ -17,8 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Renders the cyber-arcade game board, glowing dark-emerald neon snake, coins,
- * obstacles, wormhole portals, and responsive HUD overlays onto a JavaFX {@link Canvas}.
+ * Draws the game board, snake, coins, portals, obstacles, and HUD labels on a JavaFX canvas.
  */
 public class GameView {
 
@@ -43,9 +42,9 @@ public class GameView {
     private int[][] turnArray;
 
     /**
-     * Creates a view bound to the given game configuration.
+     * Creates a view for the given game instance.
      *
-     * @param game the {@link Game} model supplying board dimensions and state
+     * @param game game configuration and state
      */
     public GameView(Game game) {
         this.game = game;
@@ -53,11 +52,11 @@ public class GameView {
     }
 
     /**
-     * Initializes the canvas, responsive HUD labels, stylesheets, and initial board render.
+     * Sets up the canvas, stylesheets, and HUD labels, then draws the initial board.
      *
-     * @param scene the gameplay {@link Scene}
-     * @param snek  the initial {@link Snake}
-     * @param coin  the initial {@link Coin}
+     * @param scene gameplay scene
+     * @param snek  starting snake
+     * @param coin  starting coin
      */
     public void makeScene(Scene scene, Snake snek, Coin coin) {
         initX = game.getWidth() * game.getMultiplier();
@@ -110,13 +109,13 @@ public class GameView {
     }
 
     /**
-     * Toggles fullscreen mode and rescales the canvas and overlay labels to fit the display.
+     * Toggles fullscreen mode and resizes the canvas to fit the screen.
      *
-     * @param fullScreen   {@code true} to enter fullscreen, {@code false} to restore default size
-     * @param primaryStage the active game stage
-     * @param obstacle     current obstacle state to redraw
-     * @param snek         current snake state to redraw
-     * @param coin         current coin state to redraw
+     * @param fullScreen   true for fullscreen, false for windowed mode
+     * @param primaryStage active game window
+     * @param obstacle     current obstacles
+     * @param snek         current snake
+     * @param coin         active coin
      */
     public void scaleToFullscreen(boolean fullScreen, Stage primaryStage, Obstacle obstacle, Snake snek, Coin coin) {
         primaryStage.setFullScreen(fullScreen);
@@ -307,12 +306,12 @@ public class GameView {
     }
 
     /**
-     * Redraws the cyber-arcade arena, active wormhole portals, coin, neon snake, and obstacles.
+     * Redraws the board, portals, coin, snake, and obstacles.
      *
-     * @param coin     the active coin
-     * @param snek     the player snake
-     * @param obstacle the obstacle manager
-     * @param gc       the canvas {@link GraphicsContext}
+     * @param coin     active coin
+     * @param snek     player snake
+     * @param obstacle obstacle manager
+     * @param gc       canvas graphics context
      */
     public void drawGrid(Coin coin, Snake snek, Obstacle obstacle, GraphicsContext gc) {
         double tile = game.getMultiplier() * fullScale;
@@ -351,7 +350,6 @@ public class GameView {
         List<Point> points = new ArrayList<>(snek.getBody());
         points.add(snek.getHead());
 
-        // Build smooth interpolated spine nodes from tail (0) to head (n-1)
         List<double[]> nodes = new ArrayList<>();
         int totalSegs = Math.max(1, points.size() - 1);
         int subSteps = 5;
@@ -372,35 +370,30 @@ public class GameView {
             }
         }
 
-        // Pass 1: Soft outer emerald-cyan aura
         gc.setFill(Color.web("#00ffaa", 0.16));
         for (double[] n : nodes) {
             double r = n[2] * 1.55;
             gc.fillOval(n[0] - r, n[1] - r, r * 2, r * 2);
         }
 
-        // Pass 2: Bright glowing cyber-mint rim
         gc.setFill(Color.web("#66ffd1"));
         for (double[] n : nodes) {
             double r = n[2] * 1.08;
             gc.fillOval(n[0] - r, n[1] - r, r * 2, r * 2);
         }
 
-        // Pass 3: Dark obsidian-emerald metallic core
         gc.setFill(Color.web("#042d22"));
         for (double[] n : nodes) {
             double r = n[2] * 0.90;
             gc.fillOval(n[0] - r, n[1] - r, r * 2, r * 2);
         }
 
-        // Pass 4: Inner translucent teal-emerald sheen (3D tube depth)
         gc.setFill(Color.web("#0d7a58", 0.85));
         for (double[] n : nodes) {
             double r = n[2] * 0.56;
             gc.fillOval(n[0] - r - n[2] * 0.12, n[1] - r - n[2] * 0.14, r * 2, r * 2);
         }
 
-        // Pass 5: Cyber-armor glowing scale ribs & specular glint per segment
         for (int i = 0; i < points.size() - 1; i++) {
             Point p1 = points.get(i);
             Point p2 = points.get(i + 1);
@@ -417,19 +410,16 @@ public class GameView {
             gc.translate(cx, cy);
             gc.rotate(angle);
 
-            // Glowing segmented armor rib across the body
             gc.setStroke(Color.web("#7affd4", 0.72));
             gc.setLineWidth(1.3 * fullScale);
             gc.strokeLine(0, -r * 0.82, 0, r * 0.82);
 
-            // Crisp glossy white-mint specular highlight
             gc.setFill(Color.web("#e6fff8", 0.65));
             gc.fillOval(-r * 0.35, -r * 0.55, r * 0.70, r * 0.26);
 
             gc.restore();
         }
 
-        // Pass 6: Sleek dark-emerald viper head
         drawHead(snek, tile);
     }
 
@@ -441,7 +431,6 @@ public class GameView {
         gc.translate(cx, cy);
         gc.rotate(snek.getSnakeDir());
 
-        // Outer neon head glow
         RadialGradient headGlow = new RadialGradient(
                 0, 0, 0, 0, tile * 0.78, false, CycleMethod.NO_CYCLE,
                 new Stop(0.0, Color.web("#39ffaa", 0.45)),
@@ -450,11 +439,9 @@ public class GameView {
         gc.setFill(headGlow);
         gc.fillOval(-tile * 0.78, -tile * 0.78, tile * 1.56, tile * 1.56);
 
-        // Sleek elongated viper head silhouette (local -Y is forward)
         double[] hx = {0, tile * 0.24, tile * 0.46, tile * 0.40, tile * 0.22, -tile * 0.22, -tile * 0.40, -tile * 0.46, -tile * 0.24};
         double[] hy = {-tile * 0.54, -tile * 0.40, -tile * 0.04, tile * 0.30, tile * 0.46, tile * 0.46, tile * 0.30, -tile * 0.04, -tile * 0.40};
 
-        // Dark metallic emerald head fill
         LinearGradient headGrad = new LinearGradient(
                 0, -tile * 0.54, 0, tile * 0.46, false, CycleMethod.NO_CYCLE,
                 new Stop(0.0, Color.web("#116e52")),
@@ -464,22 +451,18 @@ public class GameView {
         gc.setFill(headGrad);
         gc.fillPolygon(hx, hy, hx.length);
 
-        // Bright glowing neon rim around the head
         gc.setStroke(Color.web("#7affd4"));
         gc.setLineWidth(1.6 * fullScale);
         gc.strokePolygon(hx, hy, hx.length);
 
-        // Metallic crown highlight ridge
         gc.setFill(Color.web("#b8ffea", 0.32));
         gc.fillOval(-tile * 0.14, -tile * 0.34, tile * 0.28, tile * 0.44);
 
-        // Glowing cyan-mint cyber brow chevrons
         gc.setStroke(Color.web("#5cffc6", 0.75));
         gc.setLineWidth(1.1 * fullScale);
         gc.strokeLine(0, -tile * 0.30, -tile * 0.18, -tile * 0.10);
         gc.strokeLine(0, -tile * 0.30, tile * 0.18, -tile * 0.10);
 
-        // Narrow angled glowing fierce viper eyes
         gc.setFill(Color.web("#e8fff8"));
         double[] leftEyeX = {-tile * 0.30, -tile * 0.14, -tile * 0.20, -tile * 0.34};
         double[] leftEyeY = {-tile * 0.16, -tile * 0.06, tile * 0.02, -tile * 0.08};
@@ -493,9 +476,9 @@ public class GameView {
     }
 
     /**
-     * Records the corner rotation index at the snake's current head tile.
+     * Records a corner turn marker at the snake's current head position.
      *
-     * @param snek the player snake
+     * @param snek player snake
      */
     public void turnDir(Snake snek) {
         if ((GameController.getLastKey() == KeyCode.LEFT && GameController.getKey() == KeyCode.UP) || (GameController.getLastKey() == KeyCode.DOWN && GameController.getKey() == KeyCode.RIGHT)) {
@@ -512,16 +495,16 @@ public class GameView {
     }
 
     /**
-     * Clears all stored corner turn markers when starting a fresh round.
+     * Clears stored turn markers when restarting a round.
      */
     public void clearTurns() {
         turnArray = new int[game.getWidth()][game.getHeight()];
     }
 
     /**
-     * Updates visibility of the game-over banner based on whether the snake is dead.
+     * Shows or hides the game-over banner depending on whether the snake is dead.
      *
-     * @param snek the player snake
+     * @param snek player snake
      */
     public void gameOver(Snake snek) {
         if (snek.getDead() && !gameOverVis) {
@@ -534,7 +517,7 @@ public class GameView {
     }
 
     /**
-     * Updates visibility of the victory banner based on whether the game win condition is met.
+     * Shows or hides the win banner based on the game win state.
      */
     public void gameWon() {
         if (game.gameWon() && !gameWonVis) {
@@ -547,7 +530,7 @@ public class GameView {
     }
 
     /**
-     * Refreshes the HUD label with the current score and persisted best score.
+     * Updates the score bar text with the current and best scores.
      */
     public void updateScoreLabel() {
         scoreLabel.setText("Score: " + game.getScorePoints()
@@ -555,45 +538,45 @@ public class GameView {
     }
 
     /**
-     * Returns the canvas used to render the game board.
+     * Gets the board canvas.
      *
-     * @return the game board {@link Canvas}
+     * @return grid canvas
      */
     public Canvas getGridCanvas() {
         return gridCanvas;
     }
 
     /**
-     * Returns the graphics context associated with the game canvas.
+     * Gets the canvas graphics context.
      *
-     * @return the canvas {@link GraphicsContext}
+     * @return graphics context
      */
     public GraphicsContext getGc() {
         return gc;
     }
 
     /**
-     * Returns the game-over banner label.
+     * Gets the game-over label.
      *
-     * @return the game-over {@link Label}
+     * @return game-over banner label
      */
     public Label getGameOverLabel() {
         return gameOverLabel;
     }
 
     /**
-     * Returns the victory banner label.
+     * Gets the win label.
      *
-     * @return the game-won {@link Label}
+     * @return win banner label
      */
     public Label getGameWonLabel() {
         return gameWonLabel;
     }
 
     /**
-     * Returns the HUD label displaying the current score and best score.
+     * Gets the scoreboard label.
      *
-     * @return the score {@link Label}
+     * @return score HUD label
      */
     public Label getScoreLabel() {
         return scoreLabel;

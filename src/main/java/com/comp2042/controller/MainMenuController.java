@@ -19,9 +19,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 /**
- * FXML controller for {@code MainMenu.fxml}.
- * Handles difficulty, grid size, and power-up configuration, displays the persisted
- * high score, and launches the configured game session.
+ * Controller for MainMenu.fxml that reads player settings and starts the game.
  */
 public class MainMenuController {
     @FXML private Label highScoreLabel;
@@ -43,7 +41,13 @@ public class MainMenuController {
     private ViewManager viewManager = Main.getViewManager();
 
     /**
-     * Populates the best score label from {@link HighScoreManager} when the menu loads.
+     * Default constructor used by FXMLLoader.
+     */
+    public MainMenuController() {
+    }
+
+    /**
+     * Loads and displays the saved best score when the menu opens.
      */
     @FXML
     public void initialize() {
@@ -53,7 +57,7 @@ public class MainMenuController {
     }
 
     /**
-     * Reads the selected menu options, initializes the game stage, and starts gameplay.
+     * Reads the selected difficulty, board size, and power-up option, then opens the game window.
      */
     @FXML
     public void handleStart() {
@@ -116,27 +120,27 @@ public class MainMenuController {
     }
 
     /**
-     * Returns the {@link ViewManager} used by this menu controller.
+     * Gets the view manager used by this controller.
      *
-     * @return the shared view manager
+     * @return the view manager
      */
     public ViewManager getViewManager() {
         return viewManager;
     }
 
     /**
-     * Returns the currently selected grid width in tiles.
+     * Gets the selected grid width.
      *
-     * @return selected grid width
+     * @return grid width in tiles
      */
     public static int getxValue() {
         return xValue;
     }
 
     /**
-     * Returns the currently selected grid height in tiles.
+     * Gets the selected grid height.
      *
-     * @return selected grid height
+     * @return grid height in tiles
      */
     public static int getyValue() {
         return yValue;

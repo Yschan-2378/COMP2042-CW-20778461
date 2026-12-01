@@ -4,11 +4,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-
-
 /**
- * Singleton manager that tracks and persists the player's highest score
- * to a local file ({@code snake_highscore.txt}).
+ * Singleton that loads and saves the all-time high score in snake_highscore.txt.
  */
 public class HighScoreManager {
 
@@ -21,11 +18,10 @@ public class HighScoreManager {
         loadHighScore();
     }
 
-
     /**
-     * Returns the single shared {@link HighScoreManager} instance.
+     * Gets the shared HighScoreManager instance.
      *
-     * @return the singleton instance
+     * @return singleton instance
      */
     public static HighScoreManager getInstance() {
         if (uniqueInstance == null) {
@@ -34,22 +30,20 @@ public class HighScoreManager {
         return uniqueInstance;
     }
 
-
     /**
-     * Returns the current highest recorded score.
+     * Gets the saved high score.
      *
-     * @return the best score
+     * @return highest score recorded
      */
     public int getHighScore() {
         return highScore;
     }
 
-
     /**
-     * Updates and persists the high score if the given score exceeds the current record.
+     * Saves a new high score if the given score beats the current record.
      *
-     * @param score the latest score to evaluate
-     * @return {@code true} if a new high score was recorded, {@code false} otherwise
+     * @param score score to check
+     * @return true if the high score was updated
      */
     public boolean updateHighScore(int score) {
         if (score > highScore) {
@@ -60,9 +54,8 @@ public class HighScoreManager {
         return false;
     }
 
-
     /**
-     * Loads the saved high score from disk, defaulting to {@code 0} if missing or invalid.
+     * Reads the high score from disk, defaulting to 0 if the file is missing or unreadable.
      */
     public void loadHighScore() {
         if (!Files.exists(storagePath)) {

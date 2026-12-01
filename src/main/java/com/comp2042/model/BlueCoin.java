@@ -1,29 +1,28 @@
 package com.comp2042.model;
 
 /**
- * Power-up coin worth 5 points that temporarily enables border-wrapping
- * so the snake can pass through screen edges.
+ * Coin worth 5 points that lets the snake pass through borders until the next coin is eaten.
  */
 public class BlueCoin extends Coin {
 
     /**
-     * Creates a blue coin on a random unoccupied tile.
+     * Spawns a blue coin on an empty tile.
      *
-     * @param x        grid width in tiles
-     * @param y        grid height in tiles
-     * @param snek     the player snake to avoid
-     * @param obstacle active obstacles to avoid
+     * @param x        board width
+     * @param y        board height
+     * @param snek     current snake
+     * @param obstacle current obstacles
      */
     public BlueCoin(int x, int y, Snake snek, Obstacle obstacle) {
         super(x, y, snek, obstacle, 5);
     }
 
     /**
-     * Awards 5 points and allows the snake to ignore board borders until the next coin is eaten.
+     * Adds 5 points and turns on temporary border wrapping.
      *
-     * @param game     the current game state
-     * @param snek     the player snake
-     * @param obstacle the obstacle manager
+     * @param game     game state
+     * @param snek     player snake
+     * @param obstacle obstacle manager
      */
     @Override
     public void applyEffect(Game game, Snake snek, Obstacle obstacle) {

@@ -4,8 +4,7 @@ import java.awt.Point;
 import java.util.ArrayList;
 
 /**
- * Models the player snake's head, body segments, movement direction,
- * border-wrapping behavior, wormhole teleportation, and collision detection.
+ * Represents the snake's position, movement, growth, and collision checks.
  */
 public class Snake {
     private boolean dead = false;
@@ -19,12 +18,12 @@ public class Snake {
     private int snakeDir = 270;
 
     /**
-     * Spawns a new snake near the center of the board facing left.
+     * Spawns the snake in the middle of the grid facing left.
      *
-     * @param x        grid width in tiles
-     * @param y        grid height in tiles
-     * @param noBorder {@code true} if the snake wraps across board edges
-     * @param obstacle obstacle manager used for collision checks
+     * @param x        board width
+     * @param y        board height
+     * @param noBorder true if the snake wraps across edges
+     * @param obstacle obstacle manager for collision checks
      */
     public Snake(int x, int y, boolean noBorder, Obstacle obstacle) {
         this.obstacle = obstacle;
@@ -36,10 +35,9 @@ public class Snake {
     }
 
     /**
-     * Advances the snake one tile in the given direction and evaluates border,
-     * obstacle, and self-collisions.
+     * Moves the snake one tile and checks for wall, obstacle, and self-collisions.
      *
-     * @param dir direction code ({@code 'U'}, {@code 'D'}, {@code 'L'}, or {@code 'R'})
+     * @param dir direction ('U', 'D', 'L', or 'R')
      */
     public void move(char dir) {
         body.add(new Point(head));
@@ -95,10 +93,10 @@ public class Snake {
     }
 
     /**
-     * Returns the sprite rotation angle in degrees for the specified body segment.
+     * Gets the rotation angle for a body segment based on the previous segment.
      *
-     * @param bodyCount index of the body segment in the body list
-     * @return rotation angle ({@code 0} for vertical, {@code 270} for horizontal)
+     * @param bodyCount segment index
+     * @return 270 if horizontal, 0 if vertical
      */
     public int getBodyDir(int bodyCount) {
         if (bodyCount == 0) {
@@ -111,11 +109,10 @@ public class Snake {
     }
 
     /**
-     * Checks whether the snake's head is on the given coin, growing the snake if collected
-     * and removing the tail segment otherwise.
+     * Checks if the snake ate the coin; removes the tail if not.
      *
-     * @param coin the active coin on the board
-     * @return {@code true} if the coin was collected
+     * @param coin active coin
+     * @return true if the head is on the coin
      */
     public boolean ateCoin(Coin coin) {
         if (!head.equals(coin.getPos())) {
@@ -129,63 +126,63 @@ public class Snake {
     }
 
     /**
-     * Checks whether the snake's head overlaps any of its own body segments.
+     * Checks if the head is colliding with the body.
      *
-     * @return {@code true} on self-collision
+     * @return true on self-collision
      */
     public boolean hitSelf() {
         return body.contains(head);
     }
 
     /**
-     * Returns a defensive copy of the snake's body segment positions.
+     * Gets a copy of the snake's body segments.
      *
-     * @return list of body {@link Point} coordinates
+     * @return list of body points
      */
     public ArrayList<Point> getBody() {
         return new ArrayList<>(body);
     }
 
     /**
-     * Returns a defensive copy of the snake's head position.
+     * Gets a copy of the snake's head position.
      *
-     * @return head {@link Point} coordinates
+     * @return head coordinates
      */
     public Point getHead() {
         return new Point(head);
     }
 
     /**
-     * Checks whether the snake has collided and ended the round.
+     * Checks if the snake is dead.
      *
-     * @return {@code true} if the snake is dead
+     * @return true if dead
      */
     public boolean getDead() {
         return dead;
     }
 
     /**
-     * Temporarily enables or disables border-wrapping (triggered by {@link BlueCoin}).
+     * Toggles temporary border wrapping.
      *
-     * @param ignoreBorders {@code true} to allow passing through board edges
+     * @param ignoreBorders true to allow passing through walls
      */
     public void setIgnoreBorders(boolean ignoreBorders) {
         this.ignoreBorders = ignoreBorders;
     }
 
     /**
-     * Teleports the snake's head to a destination tile while body segments continue following naturally.
+     * Moves the snake's head directly to a portal exit.
      *
-     * @param destination target exit coordinates
+     * @param destination target tile
      */
     public void teleportTo(Point destination) {
         this.head.setLocation(destination);
     }
 
     /**
-     * Returns the snake head's current sprite rotation angle in degrees.
+     * Gets the current head rotation angle in degrees.
      *
-     * @return rotation angle ({@code 0}, {@code 90}, {@code 180}, or {@code 270})
+     * @return 0, 90, 180, or 270
      */
     public int getSnakeDir() {
         return snakeDir;

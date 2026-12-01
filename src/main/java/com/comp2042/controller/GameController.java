@@ -19,8 +19,7 @@ import javafx.util.Duration;
 import java.awt.Point;
 
 /**
- * Controls the active game loop, keyboard input, coin effects, wormhole teleportation,
- * high-score updates, and game reset/navigation state.
+ * Runs the game loop and handles keyboard input, scoring, and round resets.
  */
 public class GameController {
     private Snake snek;
@@ -35,14 +34,14 @@ public class GameController {
     private boolean keyPressed = false;
 
     /**
-     * Creates a controller for a game session and configures the tick animation rate.
+     * Sets up the controller and configures the animation speed.
      *
-     * @param snek     the player snake model
-     * @param coin     the initial coin on the board
-     * @param game     the game state and rules model
-     * @param gameView the canvas and HUD view
-     * @param obstacle the obstacle manager
-     * @param stage    the active JavaFX game stage
+     * @param snek     player snake
+     * @param coin     starting coin
+     * @param game     game state
+     * @param gameView board view
+     * @param obstacle obstacle manager
+     * @param stage    game window
      */
     public GameController(Snake snek, Coin coin, Game game, GameView gameView, Obstacle obstacle, Stage stage) {
         this.snek = snek;
@@ -107,10 +106,9 @@ public class GameController {
     }));
 
     /**
-     * Processes keyboard controls for movement (arrow keys), pause ({@code P}),
-     * restart ({@code TAB}), fullscreen toggle ({@code +}/{@code -}), and menu return ({@code ESC}).
+     * Handles key presses for movement, pause (P), restart (TAB), fullscreen (+/-), and menu (ESC).
      *
-     * @param event the JavaFX key press event
+     * @param event key event from the scene
      */
     public void handle(KeyEvent event) {
         if (event.getCode().isArrowKey() && !game.gameWon()) {
@@ -142,9 +140,6 @@ public class GameController {
 
         if (event.getCode().equals(KeyCode.MINUS)) {
             gameView.scaleToFullscreen(false, stage, obstacle, snek, coin);
-            gameView.getGameOverLabel().setStyle("-fx-font-size: 15;");
-            gameView.getGameWonLabel().setStyle("-fx-font-size: 15;");
-            gameView.getScoreLabel().setStyle("-fx-font-size: 15;");
         }
 
         if (event.getCode().equals(KeyCode.ESCAPE)) {
@@ -196,18 +191,18 @@ public class GameController {
     }
 
     /**
-     * Returns the current movement direction key.
+     * Gets the current movement key.
      *
-     * @return current {@link KeyCode}
+     * @return active direction key
      */
     public static KeyCode getKey() {
         return key;
     }
 
     /**
-     * Returns the previous movement direction key before the latest turn.
+     * Gets the previous movement key before the last turn.
      *
-     * @return previous {@link KeyCode}
+     * @return previous direction key
      */
     public static KeyCode getLastKey() {
         return lastKey;
