@@ -1,10 +1,9 @@
 package com.comp2042.controller;
 
-import com.comp2042.model.HighScoreManager;
-import javafx.scene.control.Label;
 import com.comp2042.Main;
 import com.comp2042.model.Coin;
 import com.comp2042.model.Game;
+import com.comp2042.model.HighScoreManager;
 import com.comp2042.model.Obstacle;
 import com.comp2042.model.Snake;
 import com.comp2042.view.GameView;
@@ -13,10 +12,17 @@ import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+/**
+ * FXML controller for {@code MainMenu.fxml}.
+ * Handles difficulty, grid size, and power-up configuration, displays the persisted
+ * high score, and launches the configured game session.
+ */
 public class MainMenuController {
     @FXML private Label highScoreLabel;
     @FXML private RadioButton diffEasy;
@@ -36,7 +42,9 @@ public class MainMenuController {
     private Scene gameScene;
     private ViewManager viewManager = Main.getViewManager();
 
-
+    /**
+     * Populates the best score label from {@link HighScoreManager} when the menu loads.
+     */
     @FXML
     public void initialize() {
         if (highScoreLabel != null) {
@@ -44,14 +52,15 @@ public class MainMenuController {
         }
     }
 
+    /**
+     * Reads the selected menu options, initializes the game stage, and starts gameplay.
+     */
     @FXML
     public void handleStart() {
-        // 1. Determine Difficulty ('E', 'N', or 'H')
         char difficulty = 'N';
         if (diffEasy != null && diffEasy.isSelected()) difficulty = 'E';
         else if (diffHard != null && diffHard.isSelected()) difficulty = 'H';
 
-        // 2. Determine Grid Size
         xValue = 20;
         yValue = 20;
         if (sizeSmall != null && sizeSmall.isSelected()) {
@@ -62,7 +71,6 @@ public class MainMenuController {
             yValue = 30;
         }
 
-        // 3. Determine Power-Ups
         boolean powerUp = true;
         if (powerOff != null && powerOff.isSelected()) powerUp = false;
 
@@ -83,28 +91,54 @@ public class MainMenuController {
         GameView gameView = new GameView(game);
         GameController controller = new GameController(snek, coin, game, gameView, obstacle, gameStage);
 
-        StackPane gamePane = new StackPane();
-        gameScene = new Scene(gamePane, game.getWidth() * game.getMultiplier(), game.getHeight() * game.getMultiplier());
+        double boardW = game.getWidth() * game.getMultiplier();
+        double boardH = game.getHeight() * game.getMultiplier();
 
+        VBox rootPane = new VBox(12);
+        rootPane.setAlignment(Pos.CENTER);
+        rootPane.setPadding(new Insets(14));
+        rootPane.setStyle("-fx-background-color: #060c16;");
+
+        gameScene = new Scene(rootPane, boardW + 28, boardH + 84);
         gameScene.setOnKeyPressed(controller::handle);
 
         gameView.makeScene(gameScene, snek, coin);
-        gamePane.getChildren().addAll(
+
+        StackPane arenaPane = new StackPane(
                 gameView.getGridCanvas(),
                 gameView.getGameOverLabel(),
-                gameView.getGameWonLabel(),
-                gameView.getScoreLabel()
+                gameView.getGameWonLabel()
         );
-        gamePane.setPadding(new Insets(20));
-        StackPane.setAlignment(gameView.getGameOverLabel(), Pos.TOP_CENTER);
-        StackPane.setAlignment(gameView.getGameWonLabel(), Pos.TOP_CENTER);
-        StackPane.setAlignment(gameView.getScoreLabel(), Pos.BOTTOM_CENTER);
+        StackPane.setAlignment(gameView.getGameOverLabel(), Pos.CENTER);
+        StackPane.setAlignment(gameView.getGameWonLabel(), Pos.CENTER);
+
+        rootPane.getChildren().addAll(arenaPane, gameView.getScoreLabel());
     }
 
+    /**
+     * Returns the {@link ViewManager} used by this menu controller.
+     *
+     * @return the shared view manager
+     */
     public ViewManager getViewManager() {
         return viewManager;
     }
 
-    public static int getxValue() { return xValue; }
-    public static int getyValue() { return yValue; }
+    /**
+     * Returns the currently selected grid width in tiles.
+     *
+     * @return selected grid width
+     */
+    public static int getxValue() {
+        return xValue;
+    }
+
+    /**
+     * Returns the currently selected grid height in tiles.
+     *
+     * @return selected grid height
+     */
+    public static int getyValue() {
+        return yValue;
+    }
 }
