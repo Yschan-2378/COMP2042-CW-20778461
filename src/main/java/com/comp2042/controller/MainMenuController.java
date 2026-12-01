@@ -15,6 +15,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 /**
@@ -90,22 +91,28 @@ public class MainMenuController {
         GameView gameView = new GameView(game);
         GameController controller = new GameController(snek, coin, game, gameView, obstacle, gameStage);
 
-        StackPane gamePane = new StackPane();
-        gameScene = new Scene(gamePane, game.getWidth() * game.getMultiplier(), game.getHeight() * game.getMultiplier());
+        double boardW = game.getWidth() * game.getMultiplier();
+        double boardH = game.getHeight() * game.getMultiplier();
 
+        VBox rootPane = new VBox(12);
+        rootPane.setAlignment(Pos.CENTER);
+        rootPane.setPadding(new Insets(14));
+        rootPane.setStyle("-fx-background-color: #060c16;");
+
+        gameScene = new Scene(rootPane, boardW + 28, boardH + 84);
         gameScene.setOnKeyPressed(controller::handle);
 
         gameView.makeScene(gameScene, snek, coin);
-        gamePane.getChildren().addAll(
+
+        StackPane arenaPane = new StackPane(
                 gameView.getGridCanvas(),
                 gameView.getGameOverLabel(),
-                gameView.getGameWonLabel(),
-                gameView.getScoreLabel()
+                gameView.getGameWonLabel()
         );
-        gamePane.setPadding(new Insets(20));
-        StackPane.setAlignment(gameView.getGameOverLabel(), Pos.TOP_CENTER);
-        StackPane.setAlignment(gameView.getGameWonLabel(), Pos.TOP_CENTER);
-        StackPane.setAlignment(gameView.getScoreLabel(), Pos.BOTTOM_CENTER);
+        StackPane.setAlignment(gameView.getGameOverLabel(), Pos.CENTER);
+        StackPane.setAlignment(gameView.getGameWonLabel(), Pos.CENTER);
+
+        rootPane.getChildren().addAll(arenaPane, gameView.getScoreLabel());
     }
 
     /**
