@@ -53,14 +53,27 @@ public class PortalPair {
     }
 
     private Point findFreeTile(Random rnd, Snake snek, Obstacle obstacle, Coin coin, Point otherPortal, int minDistance) {
-        Point p;
-        int attempts = 0;
-        do {
-            p = new Point(rnd.nextInt(width), rnd.nextInt(height));
-            attempts++;
-        } while (isOccupied(p, snek, obstacle, coin, otherPortal)
-                || (otherPortal != null && attempts < 100 && manhattanDistance(p, otherPortal) < minDistance));
-        return p;
+        Point bestCandidate = null;
+        int bestDistance = -1;
+
+        for (int attempt = 0; attempt < 500; attempt++) {
+            Point candidate = new Point(rnd.nextInt(width), rnd.nextInt(height));
+            if (isOccupied(candidate, snek, obstacle, coin, otherPortal)) {
+                continue;
+            }
+            if (otherPortal == null) {
+                return candidate;
+            }
+            int dist = manhattanDistance(candidate, otherPortal);
+            if (dist >= minDistance) {
+                return candidate;
+            }
+            if (dist > bestDistance) {
+                bestDistance = dist;
+                bestCandidate = candidate;
+            }
+        }
+        return bestCandidate != null ? bestCandidate : new Point(0, 0);
     }
 
     private boolean isOccupied(Point p, Snake snek, Obstacle obstacle, Coin coin, Point otherPortal) {

@@ -38,7 +38,7 @@ class PortalTest {
         assertNotNull(pair.getPortalB());
         assertNotEquals(snake.getHead(), pair.getPortalA());
         assertNotEquals(snake.getHead(), pair.getPortalB());
-        assertTrue(pair.manhattanDistance(pair.getPortalA(), pair.getPortalB()) >= 20);
+        assertTrue(pair.manhattanDistance(pair.getPortalA(), pair.getPortalB()) >= (20 + 20) / 2);
     }
 
     @Test
