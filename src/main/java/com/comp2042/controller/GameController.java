@@ -127,9 +127,6 @@ public class GameController {
 
         if (event.getCode().equals(KeyCode.PLUS)) {
             gameView.scaleToFullscreen(true, stage, obstacle, snek, coin);
-            gameView.getGameOverLabel().setStyle("-fx-font-size: 50;");
-            gameView.getGameWonLabel().setStyle("-fx-font-size: 50;");
-            gameView.getScoreLabel().setStyle("-fx-font-size: 35;");
         }
 
         if (event.getCode().equals(KeyCode.MINUS)) {
@@ -157,15 +154,16 @@ public class GameController {
         animation.jumpTo(Duration.ZERO);
         animation.stop();
 
+        obstacle.reset();
+        game.resetScore();
+        game.getPortalPair().reset();
+
         snek = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle);
         coin = new Coin(game.getWidth(), game.getHeight(), snek, obstacle);
 
         animation.setRate(game.getSpeed());
         direction = Direction.LEFT;
         keyPressed = false;
-        game.resetScore();
-        obstacle.reset();
-        game.getPortalPair().reset();
 
         gameView.gameWon();
         gameView.gameOver(snek);

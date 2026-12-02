@@ -60,4 +60,21 @@ class GameTest {
         }
         assertTrue(game.gameWon());
     }
+
+    @Test
+    void testResetScoreRestoresInitialMaxScoreAndHandlesOvershoot() {
+        Game game = new Game(4, 4, true, Difficulty.NORMAL); // initial maxScore = 8
+        game.decMaxScore(4); // temporarily lowers maxScore to 5
+        game.resetScore();   // should restore maxScore back to 8
+
+        for (int i = 0; i < 5; i++) {
+            game.incScore();
+        }
+        assertFalse(game.gameWon());
+
+        for (int i = 0; i < 4; i++) {
+            game.incScore(); // total = 9 (> 8)
+        }
+        assertTrue(game.gameWon());
+    }
 }

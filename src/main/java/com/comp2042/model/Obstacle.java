@@ -54,6 +54,15 @@ public class Obstacle {
     }
 
     /**
+     * Package-private helper for placing a fixed obstacle tile in tests.
+     */
+    void addObstacle(Point p) {
+        if (p != null) {
+            obstacles.add(new Point(p));
+        }
+    }
+
+    /**
      * Gets a copy of the current obstacle coordinates.
      *
      * @return list of obstacle positions
