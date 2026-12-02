@@ -35,11 +35,8 @@ public class MainMenuController {
     @FXML private RadioButton powerOn;
     @FXML private RadioButton powerOff;
 
-    private static int xValue = 20;
-    private static int yValue = 20;
-
     private Scene gameScene;
-    private ViewManager viewManager = Main.getViewManager();
+    private final ViewManager viewManager = Main.getViewManager();
 
     /**
      * Default constructor used by FXMLLoader.
@@ -66,14 +63,14 @@ public class MainMenuController {
         if (diffEasy != null && diffEasy.isSelected()) difficulty = Difficulty.EASY;
         else if (diffHard != null && diffHard.isSelected()) difficulty = Difficulty.HARD;
 
-        xValue = 20;
-        yValue = 20;
+        int boardWidth = 20;
+        int boardHeight = 20;
         if (sizeSmall != null && sizeSmall.isSelected()) {
-            xValue = 15;
-            yValue = 15;
+            boardWidth = 15;
+            boardHeight = 15;
         } else if (sizeLarge != null && sizeLarge.isSelected()) {
-            xValue = 30;
-            yValue = 30;
+            boardWidth = 30;
+            boardHeight = 30;
         }
 
         boolean powerUp = true;
@@ -81,14 +78,14 @@ public class MainMenuController {
 
         viewManager.initGameStage();
         Stage gameStage = viewManager.getGameStage();
-        launchSnake(gameStage, difficulty, powerUp);
+        launchSnake(gameStage, difficulty, powerUp, boardWidth, boardHeight);
         gameStage.setScene(gameScene);
         viewManager.getPrimaryStage().close();
         gameStage.show();
     }
 
-    private void launchSnake(Stage gameStage, Difficulty difficulty, boolean powerUp) {
-        Game game = new Game(xValue, yValue, powerUp, difficulty);
+    private void launchSnake(Stage gameStage, Difficulty difficulty, boolean powerUp, int width, int height) {
+        Game game = new Game(width, height, powerUp, difficulty);
         Obstacle obstacle = new Obstacle(game.getWidth(), game.getHeight());
         Snake snek = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle);
         Coin coin = new Coin(game.getWidth(), game.getHeight(), snek, obstacle);
@@ -118,32 +115,5 @@ public class MainMenuController {
         StackPane.setAlignment(gameView.getGameWonLabel(), Pos.CENTER);
 
         rootPane.getChildren().addAll(arenaPane, gameView.getScoreLabel());
-    }
-
-    /**
-     * Gets the view manager used by this controller.
-     *
-     * @return the view manager
-     */
-    public ViewManager getViewManager() {
-        return viewManager;
-    }
-
-    /**
-     * Gets the selected grid width.
-     *
-     * @return grid width in tiles
-     */
-    public static int getxValue() {
-        return xValue;
-    }
-
-    /**
-     * Gets the selected grid height.
-     *
-     * @return grid height in tiles
-     */
-    public static int getyValue() {
-        return yValue;
     }
 }

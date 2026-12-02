@@ -9,6 +9,7 @@ public class Game {
     private int height;
     private int score;
     private int maxScore;
+    private final int initialMaxScore;
     private double multiplier;
     private int scorePoints;
     private double speed;
@@ -31,6 +32,7 @@ public class Game {
         this.height = y;
         this.powerUp = powerUp;
         this.maxScore = (x * y) / 2;
+        this.initialMaxScore = this.maxScore;
         this.portalPair = new PortalPair(x, y);
         this.multiplier = (height > 50) ? 10 : 20;
     }
@@ -41,7 +43,7 @@ public class Game {
      * @return true if the round is won
      */
     public boolean gameWon() {
-        return score == maxScore;
+        return score >= maxScore;
     }
 
     /**
@@ -79,11 +81,12 @@ public class Game {
     }
 
     /**
-     * Resets the coin count and point score to zero.
+     * Resets the coin count, point score, and win target to their starting values.
      */
     public void resetScore() {
         score = 0;
         scorePoints = 0;
+        maxScore = initialMaxScore;
     }
 
     /**

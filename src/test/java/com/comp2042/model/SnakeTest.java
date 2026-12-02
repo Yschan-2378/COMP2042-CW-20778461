@@ -86,4 +86,27 @@ class SnakeTest {
         assertFalse(smallBoardSnake.getDead());
         assertEquals(new Point(3, 2), smallBoardSnake.getHead());
     }
+
+    @Test
+    void testAteCoinReturnsTrueWhenHeadMatchesCoinPosition() {
+        Coin coin = new Coin(20, 20, snake, obstacle);
+        assertFalse(snake.ateCoin(coin));
+
+        snake.teleportTo(coin.getPos());
+        assertTrue(snake.ateCoin(coin));
+    }
+
+    @Test
+    void testHitSelfReturnsTrueWhenHeadOverlapsBody() {
+        assertFalse(snake.hitSelf());
+        snake.teleportTo(snake.getBody().get(0));
+        assertTrue(snake.hitSelf());
+    }
+
+    @Test
+    void testObstacleCollisionKillsSnake() {
+        obstacle.addObstacle(new Point(9, 10));
+        snake.move(Direction.LEFT);
+        assertTrue(snake.getDead());
+    }
 }
