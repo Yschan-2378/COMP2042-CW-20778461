@@ -2,7 +2,7 @@
 
 **Author:** Chan Yi Shen  
 **Student ID:** 20778461  
-**Module:** COMP2042 Developing Maintainable Software 
+**Module:** COMP2042 Developing Maintainable Software    
 **GitHub Repository:** https://github.com/Yschan-2378/COMP2042-CW-20778461
 
 ---
@@ -16,8 +16,8 @@
 
 ### Running the Application
 1. **Using IntelliJ IDEA:**
-   - Open the project root directory as a Maven project and allow Maven to download dependencies.
-   - Run `com.comp2042.Launcher` (`src/main/java/com/comp2042/Launcher.java`).
+    - Open the project root directory as a Maven project and allow Maven to download dependencies.
+    - Run `com.comp2042.Launcher` (`src/main/java/com/comp2042/Launcher.java`).
 2. **Using the Command Line:**
    ```bash
    ./mvnw clean javafx:run
@@ -27,7 +27,7 @@
 ```bash
 ./mvnw clean test
 ```
-All **24 JUnit 5 tests** run headlessly without opening the JavaFX window.
+All **28 JUnit 5 tests** run headlessly without opening the JavaFX window.
 
 ### Generating Javadoc
 ```bash
@@ -55,12 +55,12 @@ Pre-generated API documentation is included in `Javadoc/index.html`.
 - **MVC Package Structure:** Reorganized the flat legacy codebase into `com.comp2042` (entry points), `com.comp2042.model` (game state and rules), `com.comp2042.view` (JavaFX canvas rendering and window management), and `com.comp2042.controller` (input handling and FXML binding).
 - **Encapsulation & Defensive Copying:** Converted exposed mutable fields to `private` with controlled accessors and defensive `Point` / `ArrayList` copies in `Snake`, `Obstacle`, `Game`, `Coin`, and `PortalPair`.
 - **Design Patterns:**
-   - **Singleton (`HighScoreManager`):** Centralizes loading and persisting the all-time high score to `snake_highscore.txt`.
-   - **Weighted Registry (`CoinSpawner`):** Replaces a hardcoded `switch` factory with an extensible registry using a `@FunctionalInterface` (`CoinCreator`), spawn weights, and obstacle predicates.
-   - **Polymorphism (`Coin` Hierarchy):** Replaced `instanceof` scoring/effect chains with polymorphic `applyEffect(Game, Snake, Obstacle)` and `getSpeedModifier()` methods across `Coin` subclasses.
-- **Type-Safe Enums & Code Cleanup:**
-   - Introduced `Direction`, `Difficulty`, and `CoinType` enums to remove magic characters (`'U'`/`'D'`/`'L'`/`'R'`, `'E'`/`'N'`/`'H'`), collapse 4x duplicated movement logic in `Snake.move()`, and replace `instanceof` rendering branches in `GameView` with an `EnumMap<CoinType, CoinPalette>`.
-   - Removed unused legacy code (`turnArray`, `turnDir()`, `clearTurns()` in `GameView`, and `getBodyDir()` in `Snake`), converted static key fields in `GameController` to an instance `Direction` field, and fixed the `ViewManager.initializeMainMenu()` method name typo.
+    - **Singleton (`HighScoreManager`):** Centralizes loading and persisting the all-time high score to `snake_highscore.txt`.
+    - **Weighted Registry (`CoinSpawner`):** Replaces a hardcoded `switch` factory with an extensible registry using a `@FunctionalInterface` (`CoinCreator`), spawn weights, and obstacle predicates.
+    - **Polymorphism (`Coin` Hierarchy):** Replaced `instanceof` scoring/effect chains with polymorphic `applyEffect(Game, Snake, Obstacle)` and `getSpeedModifier()` methods across `Coin` subclasses.
+- **Type-Safe Enums & Code/Asset Cleanup:**
+    - Introduced `Direction`, `Difficulty`, and `CoinType` enums to remove magic characters (`'U'`/`'D'`/`'L'`/`'R'`, `'E'`/`'N'`/`'H'`), collapse 4x duplicated movement logic in `Snake.move()`, and replace `instanceof` rendering branches in `GameView` with an `EnumMap<CoinType, CoinPalette>`.
+    - Removed unused legacy code (`turnArray`, `turnDir()`, `clearTurns()` in `GameView`, `getBodyDir()` in `Snake`, and unused static fields/getters in `MainMenuController`), converted static key fields in `GameController` to an instance `Direction` field, fixed the `ViewManager.initializeMainMenu()` method name typo, and removed unreferenced legacy sprite/audio/font assets from `src/main/resources/resources/views/res/`.
 
 ### Gameplay Features & UI Enhancements
 - **Main Menu Configuration:** Players can select **Difficulty** (`Easy` with wrap-around borders, `Normal`, `Hard` with faster tick rate), **Grid Size** (`Small 15x15`, `Medium 20x20`, `Large 30x30`), and **Power-Ups** (`On` / `Off`) before starting.
@@ -70,13 +70,13 @@ Pre-generated API documentation is included in `Javadoc/index.html`.
 - **Redesigned UI & Responsive Layout:** Updated `MainMenu.fxml`, `styling.css`, and `GameView` with vector-rendered neon grid tiles, glowing coins/obstacles, sculpted snake graphics, an unobstructed bottom score bar (`VBox`), and responsive HUD font scaling across Small, Medium, and Large grids.
 
 ### Testing & Documentation
-- **JUnit 5 Test Suite:** 24 passing unit tests covering `Snake`, `Direction`, `Game`, `Difficulty`, `Obstacle`, `CoinSpawner`, `HighScoreManager`, and `PortalPair` / `PortalCoin`.
-- **Documentation:** Complete Javadocs across all source classes (0 Maven Javadoc warnings) exported to `Javadoc/`, plus an up-to-date UML class diagram in `Design.pdf`.
+- **JUnit 5 Test Suite:** 28 passing unit tests covering `Snake`, `Direction`, `Game`, `Difficulty`, `Obstacle`, `CoinSpawner`, `HighScoreManager`, and `PortalPair` / `PortalCoin`.
+- **Documentation:** Complete Javadocs across all source classes (0 Maven Javadoc warnings) exported to `Javadoc/`, plus an up-to-date UML class diagram with relationships and multiplicities in `Design.pdf`.
 
 ---
 
 ## 4. Implemented but Not Working Properly
-- None. All gameplay mechanics, menu configurations, responsive grid layouts, and all 24 unit tests work as expected.
+- None. All gameplay mechanics, menu configurations, responsive grid layouts, and all 28 unit tests work as expected.
 
 ---
 
@@ -99,11 +99,11 @@ Pre-generated API documentation is included in `Javadoc/index.html`.
 | `PortalPair` | `src/main/java/com/comp2042/model/PortalPair.java` | Manages active wormhole portal coordinates, minimum Manhattan distance spawning, and bidirectional teleportation. |
 | `PortalCoin` | `src/main/java/com/comp2042/model/PortalCoin.java` | `Coin` subclass worth 10 points that activates a `PortalPair` when eaten. |
 | `CoinSpawnerTest` | `src/test/java/com/comp2042/model/CoinSpawnerTest.java` | JUnit 5 tests for weighted spawning, custom registration, obstacle fallback, and polymorphic coin effects. |
-| `GameTest` | `src/test/java/com/comp2042/model/GameTest.java` | JUnit 5 tests for `Difficulty` presets, board multiplier, scoring, and win-threshold updates. |
+| `GameTest` | `src/test/java/com/comp2042/model/GameTest.java` | JUnit 5 tests for `Difficulty` presets, board multiplier, scoring, win-threshold restoration on reset, and overshoot handling. |
 | `HighScoreManagerTest` | `src/test/java/com/comp2042/model/HighScoreManagerTest.java` | JUnit 5 tests for Singleton identity, boundary scores, file persistence, and corrupted-file fallback. |
 | `ObstacleTest` | `src/test/java/com/comp2042/model/ObstacleTest.java` | JUnit 5 tests for safe obstacle spawning, defensive copying, and reset behavior. |
 | `PortalTest` | `src/test/java/com/comp2042/model/PortalTest.java` | JUnit 5 tests for portal coin spawning, Manhattan distance constraints, bidirectional teleportation, and reset. |
-| `SnakeTest` | `src/test/java/com/comp2042/model/SnakeTest.java` | JUnit 5 tests for `Direction` movement, opposite checks, wall collision, border wrapping, and defensive copies. |
+| `SnakeTest` | `src/test/java/com/comp2042/model/SnakeTest.java` | JUnit 5 tests for `Direction` movement, opposite checks, wall/self/obstacle collisions, coin collection, border wrapping, and defensive copies. |
 
 ---
 
@@ -112,10 +112,10 @@ Pre-generated API documentation is included in `Javadoc/index.html`.
 | Class | Key Changes |
 | :--- | :--- |
 | `Main` | Moved to `com.comp2042`, updated `initializeMainMenu()` call, added explicit constructor and Javadoc. |
-| `MainMenuController` | Connected FXML `RadioButton` toggles to `Difficulty`, board size, and power-up flags; displayed `HighScoreManager` best score; placed `#scoreLabel` below the canvas in a `VBox`. |
-| `GameController` | Replaced static `KeyCode` fields with an instance `Direction`, integrated `CoinSpawner`, polymorphic coin effects, portal teleportation, high-score updates, and moved `Timeline` initialization to a helper method. |
-| `Game` | Encapsulated state, switched constructor from `char` to `Difficulty`, integrated `PortalPair`, and added Javadoc. |
-| `Snake` | Encapsulated head/body with defensive copies, refactored `move(Direction)` to remove 4x duplicated switch branches, removed dead `getBodyDir()`, and added `teleportTo(Point)`. |
+| `MainMenuController` | Connected FXML `RadioButton` toggles to `Difficulty`, board size, and power-up flags; displayed `HighScoreManager` best score; removed unused static dimension fields/getters; placed `#scoreLabel` below the canvas in a `VBox`. |
+| `GameController` | Replaced static `KeyCode` fields with an instance `Direction`, integrated `CoinSpawner`, polymorphic coin effects, portal teleportation, high-score updates, unified fullscreen scaling, and cleared obstacles before respawning on `TAB` reset. |
+| `Game` | Encapsulated state, switched constructor from `char` to `Difficulty`, integrated `PortalPair`, preserved `initialMaxScore` for `resetScore()`, updated `gameWon()` to `score >= maxScore`, and added Javadoc. |
+| `Snake` | Encapsulated head/body with defensive copies, refactored `move(Direction)` to remove 4x duplicated switch branches, fixed wrap-before-obstacle collision ordering, removed dead `getBodyDir()`, and added `teleportTo(Point)`. |
 | `Obstacle` | Encapsulated obstacle coordinates, added 3-tile head safety buffer during spawning, and returned defensive list copies. |
 | `Coin`, `GoldCoin`, `BlueCoin`, `SilverCoin`, `RainbowCoin` | Refactored into a polymorphic hierarchy with `CoinType`, `applyEffect(Game, Snake, Obstacle)`, and `getSpeedModifier()`. |
 | `GameView` | Replaced sprite images with JavaFX vector rendering, removed dead `turnArray`/`turnDir()`/`clearTurns()` code, replaced `instanceof` checks with `EnumMap<CoinType, CoinPalette>`, and added `applyResponsiveHudStyle()`. |
@@ -125,7 +125,8 @@ Pre-generated API documentation is included in `Javadoc/index.html`.
 
 ## 8. Unexpected Problems & Solutions
 
-1. **JavaFX Runtime Components Missing on JDK 21:** Running `Main` (which extends `javafx.application.Application`) directly caused module-path startup errors. Resolved by introducing `Launcher.java` as a separate entry point delegating to `Main.main(args)`.
-2. **HUD Overlap and Truncated Banners on Small Grids:** The original floating score label overlapped playable tiles near the bottom of the board, and the `GAME OVER` banner clipped on `15x15` grids. Resolved by placing `#scoreLabel` in a `VBox` beneath the canvas `StackPane` and adding `applyResponsiveHudStyle()` in `GameView` (while removing a hardcoded font override on fullscreen exit in `GameController`).
-3. **Intermittent Failures in `PortalTest`:** Random tile sampling occasionally failed to place `portalB` at the minimum Manhattan distance when `portalA` spawned near the board center. Resolved by updating `PortalPair.findFreeTile()` to track the farthest unoccupied `bestCandidate` across up to 500 attempts.
-4. **Java Final-Field Initialization Order in `GameController`:** Initializing the `Timeline` lambda directly as a field referenced `final` fields (`game`, `gameView`, `obstacle`) before the constructor assigned them. Resolved by extracting `createAnimation()` and calling it at the end of the constructor.
+1. **JavaFX Runtime Components Missing on JDK 21:** Running `Main` (which extends `javafx.application.Application`) directly caused module-path startup errors. Resolved by introducing `Launcher.java` as a separate entry point delegating to `Main.main(args)` and aligning `pom.xml`.
+2. **HUD Overlap and Truncated Banners on Small Grids:** The original floating score label overlapped playable tiles near the bottom of the board, and the `GAME OVER` banner clipped on `15x15` grids. Resolved by placing `#scoreLabel` in a `VBox` beneath the canvas `StackPane` and adding `applyResponsiveHudStyle()` in `GameView` (removing hardcoded font overrides in `GameController`).
+3. **Win Threshold Drift After `TAB` Reset:** Eating a `SilverCoin` reduced `maxScore` via `decMaxScore()`, and pressing `TAB` cleared obstacles without restoring `maxScore`. Resolved by storing `initialMaxScore` in `Game`, restoring it in `resetScore()`, and checking `score >= maxScore` in `gameWon()`.
+4. **Intermittent Failures in `PortalTest`:** Random tile sampling occasionally failed to place `portalB` at the minimum Manhattan distance when `portalA` spawned near the board center. Resolved by updating `PortalPair.findFreeTile()` to track the farthest unoccupied `bestCandidate` across up to 500 attempts.
+5. **Java Final-Field Initialization Order in `GameController`:** Initializing the `Timeline` lambda directly as a field referenced `final` fields (`game`, `gameView`, `obstacle`) before the constructor assigned them. Resolved by extracting `createAnimation()` and calling it at the end of the constructor.
