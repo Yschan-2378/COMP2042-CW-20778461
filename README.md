@@ -2,7 +2,7 @@
 
 **Author:** Chan Yi Shen  
 **Student ID:** 20778461  
-**Module:** COMP2042 Developing Maintainable Software    
+**Module:** COMP2042 Developing Maintainable Software  
 **GitHub Repository:** https://github.com/Yschan-2378/COMP2042-CW-20778461
 
 ---
@@ -45,7 +45,6 @@ Pre-generated API documentation is included in `Javadoc/index.html`.
 | **P** | Pause Game |
 | **TAB** | Restart Current Round |
 | **ESC** | Return to Main Menu |
-| **`+` / `-`** | Enter / Exit Fullscreen |
 
 ---
 
@@ -113,7 +112,7 @@ Pre-generated API documentation is included in `Javadoc/index.html`.
 | :--- | :--- |
 | `Main` | Moved to `com.comp2042`, updated `initializeMainMenu()` call, added explicit constructor and Javadoc. |
 | `MainMenuController` | Connected FXML `RadioButton` toggles to `Difficulty`, board size, and power-up flags; displayed `HighScoreManager` best score; removed unused static dimension fields/getters; placed `#scoreLabel` below the canvas in a `VBox`. |
-| `GameController` | Replaced static `KeyCode` fields with an instance `Direction`, integrated `CoinSpawner`, polymorphic coin effects, portal teleportation, high-score updates, unified fullscreen scaling, and cleared obstacles before respawning on `TAB` reset. |
+| `GameController` | Replaced static `KeyCode` fields with an instance `Direction`, integrated `CoinSpawner`, polymorphic coin effects, portal teleportation, high-score updates, and cleared obstacles before respawning on `TAB` reset. |
 | `Game` | Encapsulated state, switched constructor from `char` to `Difficulty`, integrated `PortalPair`, preserved `initialMaxScore` for `resetScore()`, updated `gameWon()` to `score >= maxScore`, and added Javadoc. |
 | `Snake` | Encapsulated head/body with defensive copies, refactored `move(Direction)` to remove 4x duplicated switch branches, fixed wrap-before-obstacle collision ordering, removed dead `getBodyDir()`, and added `teleportTo(Point)`. |
 | `Obstacle` | Encapsulated obstacle coordinates, added 3-tile head safety buffer during spawning, and returned defensive list copies. |
@@ -130,3 +129,30 @@ Pre-generated API documentation is included in `Javadoc/index.html`.
 3. **Win Threshold Drift After `TAB` Reset:** Eating a `SilverCoin` reduced `maxScore` via `decMaxScore()`, and pressing `TAB` cleared obstacles without restoring `maxScore`. Resolved by storing `initialMaxScore` in `Game`, restoring it in `resetScore()`, and checking `score >= maxScore` in `gameWon()`.
 4. **Intermittent Failures in `PortalTest`:** Random tile sampling occasionally failed to place `portalB` at the minimum Manhattan distance when `portalA` spawned near the board center. Resolved by updating `PortalPair.findFreeTile()` to track the farthest unoccupied `bestCandidate` across up to 500 attempts.
 5. **Java Final-Field Initialization Order in `GameController`:** Initializing the `Timeline` lambda directly as a field referenced `final` fields (`game`, `gameView`, `obstacle`) before the constructor assigned them. Resolved by extracting `createAnimation()` and calling it at the end of the constructor.
+
+---
+
+## 9. SOLID Principles Mapping
+
+| Principle | Application in Project |
+| :--- | :--- |
+| **Single Responsibility (SRP)** | Responsibilities are separated across MVC packages (`controller`, `model`, `view`), with dedicated classes for persistence (`HighScoreManager`), hazard placement (`Obstacle`), portal state (`PortalPair`), and weighted coin creation (`CoinSpawner`). |
+| **Open/Closed (OCP)** | `CoinSpawner` uses a weighted registry (`register(weight, condition, CoinCreator)`) and `GameView` maps `CoinType` palettes via `EnumMap`, allowing new coin types to be added without modifying existing spawning or rendering logic. |
+| **Liskov Substitution (LSP)** | All collectible subclasses (`GoldCoin`, `BlueCoin`, `SilverCoin`, `RainbowCoin`, `PortalCoin`) inherit from `Coin` and override `applyEffect(...)` / `getSpeedModifier()`, so `GameController` and `Snake` interact with any coin uniformly via the `Coin` base type. |
+| **Interface Segregation (ISP)** | `CoinSpawner.CoinCreator` is a focused `@FunctionalInterface` defining a single `create(...)` method rather than forcing implementations to depend on unrelated spawner or game lifecycle methods. |
+| **Dependency Inversion (DIP)** | `CoinSpawner` depends on the `CoinCreator` abstraction and `Predicate<Obstacle>` rather than hardcoding concrete coin instantiation inside a `switch` block, while `GameController` delegates effects to the polymorphic `Coin` base contract. |
+
+---
+
+## 10. Test Plan & Results Summary
+
+All **28 JUnit 5 unit tests** execute cleanly via `./mvnw test` (`0 failures, 0 errors`):
+
+| Test Suite | Tests | Verified Scenarios | Result |
+| :--- | :---: | :--- | :---: |
+| `CoinSpawnerTest` | 5 | Default weighted spawning, custom `CoinCreator` registration, obstacle-gated `SilverCoin` fallback, and polymorphic coin effects | **5 / 5 Passed** |
+| `GameTest` | 5 | `Difficulty` presets, board multiplier, scoring, `maxScore` win-threshold restoration on `resetScore()`, and overshoot handling (`score >= maxScore`) | **5 / 5 Passed** |
+| `HighScoreManagerTest` | 4 | Singleton identity, boundary scores, file persistence (`snake_highscore.txt`), and corrupted-file fallback | **4 / 4 Passed** |
+| `ObstacleTest` | 2 | Safe obstacle spawning (3-tile head buffer), defensive list copying, and `reset()` behavior | **2 / 2 Passed** |
+| `PortalTest` | 4 | `PortalCoin` spawning, minimum Manhattan distance constraints, bidirectional teleportation (`PortalA` ↔ `PortalB`), and `reset()` cleanup | **4 / 4 Passed** |
+| `SnakeTest` | 8 | `Direction` movement and `isOpposite()`, wall/self/obstacle collisions, `ateCoin()` growth, border wrapping, portal teleportation, and defensive copies | **8 / 8 Passed** |

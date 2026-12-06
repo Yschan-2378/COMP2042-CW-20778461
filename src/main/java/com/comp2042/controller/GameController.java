@@ -100,7 +100,7 @@ public class GameController {
     }
 
     /**
-     * Handles key presses for movement, pause (P), restart (TAB), fullscreen (+/-), and menu (ESC).
+     * Handles key presses for movement, pause (P), restart (TAB), and menu (ESC).
      *
      * @param event key event from the scene
      */
@@ -125,18 +125,10 @@ public class GameController {
             gameView.updateScoreLabel();
         }
 
-        if (event.getCode().equals(KeyCode.PLUS)) {
-            gameView.scaleToFullscreen(true, stage, obstacle, snek, coin);
-        }
-
-        if (event.getCode().equals(KeyCode.MINUS)) {
-            gameView.scaleToFullscreen(false, stage, obstacle, snek, coin);
-        }
-
         if (event.getCode().equals(KeyCode.ESCAPE)) {
             animation.stop();
             Main.getViewManager().initializeMainMenu();
-            Main.getViewManager().getGameStage().close();
+            stage.close();
         }
     }
 
