@@ -20,7 +20,7 @@ public class SilverCoin extends Coin {
     }
 
     /**
-     * Adds 10 points, spawns 3 to 5 obstacles, and lowers the win threshold to match.
+     * Adds 10 points, spawns 3 to 5 obstacles avoiding active portals, and lowers the win threshold to match.
      *
      * @param game     game state
      * @param snek     player snake
@@ -31,7 +31,7 @@ public class SilverCoin extends Coin {
         super.applyEffect(game, snek, obstacle);
         Random rnd = new Random();
         int obstacleCount = rnd.nextInt(3) + 3;
-        obstacle.newObstacles(snek, this, obstacleCount);
+        obstacle.newObstacles(snek, this, game.getPortalPair(), obstacleCount);
         game.decMaxScore(obstacle.getObstacles().size());
     }
 }

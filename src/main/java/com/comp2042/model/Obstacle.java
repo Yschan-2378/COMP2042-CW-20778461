@@ -9,9 +9,9 @@ import java.util.Random;
  */
 public class Obstacle {
 
-    private ArrayList<Point> obstacles = new ArrayList<>();
-    private int x;
-    private int y;
+    private final ArrayList<Point> obstacles = new ArrayList<>();
+    private final int x;
+    private final int y;
 
     /**
      * Creates an obstacle manager for the given board size.
@@ -20,6 +20,9 @@ public class Obstacle {
      * @param y board height
      */
     public Obstacle(int x, int y) {
+        if (x <= 0 || y <= 0) {
+            throw new IllegalArgumentException("Board dimensions must be positive");
+        }
         this.x = x;
         this.y = y;
     }
@@ -32,25 +35,51 @@ public class Obstacle {
      * @param amount number of obstacles to add
      */
     public void newObstacles(Snake snek, Coin coin, int amount) {
-        if (obstacles.size() > 20) {
+        newObstacles(snek, coin, null, amount);
+    }
+
+    /**
+     * Spawns new obstacle tiles on free positions avoiding the snake, active coin, and active portals.
+     *
+     * @param snek    current snake
+     * @param coin    active coin
+     * @param portals active portal pair, or null if portals do not need to be checked
+     * @param amount  number of obstacles to add
+     */
+    public void newObstacles(Snake snek, Coin coin, PortalPair portals, int amount) {
+        if (obstacles.size() > 20 || amount <= 0) {
             return;
         }
         Random rnd = new Random();
-        Point p;
+        int maxAttempts = Math.max(1, x * y * 2);
+
         for (int i = 0; i < amount; i++) {
-            do {
-                p = new Point(rnd.nextInt(x), rnd.nextInt(y));
-            } while (isInvalidSpawn(p, snek, coin));
+            Point p = null;
+            int attempts = 0;
+            while (attempts < maxAttempts) {
+                Point candidate = new Point(rnd.nextInt(x), rnd.nextInt(y));
+                attempts++;
+                if (!isInvalidSpawn(candidate, snek, coin, portals)) {
+                    p = candidate;
+                    break;
+                }
+            }
+            if (p == null) {
+                break;
+            }
             obstacles.add(p);
         }
     }
 
-    private boolean isInvalidSpawn(Point p, Snake snek, Coin coin) {
+    private boolean isInvalidSpawn(Point p, Snake snek, Coin coin, PortalPair portals) {
         boolean nearHead = Math.abs(p.x - snek.getHead().x) <= 3 && Math.abs(p.y - snek.getHead().y) <= 3;
+        boolean onPortal = portals != null && portals.isActive()
+                && (p.equals(portals.getPortalA()) || p.equals(portals.getPortalB()));
         return nearHead
                 || coin.getPos().equals(p)
                 || snek.getBody().contains(p)
-                || obstacles.contains(p);
+                || obstacles.contains(p)
+                || onPortal;
     }
 
     /**

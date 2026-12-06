@@ -7,7 +7,7 @@ import java.util.Random;
  * Standard collectible coin that spawns on an empty tile and adds points when eaten.
  */
 public class Coin {
-    private Point pos;
+    private final Point pos;
     private final int points;
     private final CoinType type;
 
@@ -34,17 +34,41 @@ public class Coin {
      * @param type     coin category
      */
     protected Coin(int x, int y, Snake snek, Obstacle obstacle, int points, CoinType type) {
+        if (x <= 0 || y <= 0) {
+            throw new IllegalArgumentException("Board dimensions must be positive");
+        }
         this.points = points;
         this.type = type;
-        int tx;
-        int ty;
-        Random rnd = new Random();
+        this.pos = findFreeTile(x, y, snek, obstacle);
+    }
 
-        do {
-            tx = rnd.nextInt(x);
-            ty = rnd.nextInt(y);
-            pos = new Point(tx, ty);
-        } while (snek.getHead().equals(pos) || snek.getBody().contains(pos) || obstacle.getObstacles().contains(pos));
+    private Point findFreeTile(int x, int y, Snake snek, Obstacle obstacle) {
+        Random rnd = new Random();
+        int maxAttempts = Math.max(1, x * y * 2);
+
+        for (int i = 0; i < maxAttempts; i++) {
+            Point candidate = new Point(rnd.nextInt(x), rnd.nextInt(y));
+            if (!isOccupied(candidate, snek, obstacle)) {
+                return candidate;
+            }
+        }
+
+        for (int gx = 0; gx < x; gx++) {
+            for (int gy = 0; gy < y; gy++) {
+                Point candidate = new Point(gx, gy);
+                if (!isOccupied(candidate, snek, obstacle)) {
+                    return candidate;
+                }
+            }
+        }
+
+        return new Point(0, 0);
+    }
+
+    private boolean isOccupied(Point candidate, Snake snek, Obstacle obstacle) {
+        return snek.getHead().equals(candidate)
+                || snek.getBody().contains(candidate)
+                || obstacle.getObstacles().contains(candidate);
     }
 
     /**

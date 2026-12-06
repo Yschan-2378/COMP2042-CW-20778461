@@ -23,7 +23,7 @@ public class HighScoreManager {
      *
      * @return singleton instance
      */
-    public static HighScoreManager getInstance() {
+    public static synchronized HighScoreManager getInstance() {
         if (uniqueInstance == null) {
             uniqueInstance = new HighScoreManager();
         }
@@ -40,13 +40,13 @@ public class HighScoreManager {
     }
 
     /**
-     * Saves a new high score if the given score beats the current record.
+     * Saves a new high score if the given score is positive and beats the current record.
      *
      * @param score score to check
      * @return true if the high score was updated
      */
     public boolean updateHighScore(int score) {
-        if (score > highScore) {
+        if (score > 0 && score > highScore) {
             highScore = score;
             saveHighScore();
             return true;

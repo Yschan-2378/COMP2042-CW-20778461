@@ -1,20 +1,26 @@
 package com.comp2042.model;
 
+import java.util.Objects;
+
 /**
  * Holds the board dimensions, difficulty settings, score, and active portals for a round.
  */
 public class Game {
 
-    private int width;
-    private int height;
+    private static final int COMPACT_GRID_THRESHOLD = 50;
+    private static final double DEFAULT_TILE_SIZE = 20;
+    private static final double COMPACT_TILE_SIZE = 10;
+
+    private final int width;
+    private final int height;
     private int score;
     private int maxScore;
     private final int initialMaxScore;
-    private double multiplier;
+    private final double multiplier;
     private int scorePoints;
-    private double speed;
-    private boolean powerUp;
-    private boolean noBorder;
+    private final double speed;
+    private final boolean powerUp;
+    private final boolean noBorder;
     private final PortalPair portalPair;
 
     /**
@@ -26,15 +32,20 @@ public class Game {
      * @param difficulty difficulty preset
      */
     public Game(int x, int y, boolean powerUp, Difficulty difficulty) {
+        if (x <= 0 || y <= 0) {
+            throw new IllegalArgumentException("Board dimensions must be positive");
+        }
+        Objects.requireNonNull(difficulty, "Difficulty must not be null");
+
         this.speed = difficulty.getSpeed();
         this.noBorder = difficulty.isNoBorder();
         this.width = x;
         this.height = y;
         this.powerUp = powerUp;
-        this.maxScore = (x * y) / 2;
+        this.maxScore = Math.max(1, (x * y) / 2);
         this.initialMaxScore = this.maxScore;
         this.portalPair = new PortalPair(x, y);
-        this.multiplier = (height > 50) ? 10 : 20;
+        this.multiplier = (height > COMPACT_GRID_THRESHOLD) ? COMPACT_TILE_SIZE : DEFAULT_TILE_SIZE;
     }
 
     /**
@@ -54,12 +65,14 @@ public class Game {
     }
 
     /**
-     * Lowers the target coin count when obstacles take up board space.
+     * Lowers the target coin count when obstacles take up board space, clamped to at least 1.
      *
      * @param num total number of obstacle tiles
      */
     public void decMaxScore(int num) {
-        this.maxScore -= (num - 1);
+        if (num > 1) {
+            this.maxScore = Math.max(1, this.maxScore - (num - 1));
+        }
     }
 
     /**
