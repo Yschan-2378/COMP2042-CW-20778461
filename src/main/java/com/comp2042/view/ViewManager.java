@@ -14,10 +14,10 @@ import java.io.IOException;
  */
 public class ViewManager {
 
-    private Stage primaryStage = new Stage();
+    private final Stage primaryStage = new Stage();
     private AnchorPane root;
     private Stage gameStage;
-    private Image snakeLogo = new Image("resources/views/res/SnakeLogoWhite.png");
+    private final Image snakeLogo = new Image("resources/views/res/SnakeLogoWhite.png");
 
     /**
      * Creates a view manager for switching between menu and game stages.
@@ -34,14 +34,16 @@ public class ViewManager {
             loader.setLocation(Main.class.getResource("/resources/views/MainMenu.fxml"));
             root = loader.load();
         } catch (IOException exception) {
-            exception.printStackTrace();
+            throw new IllegalStateException("Failed to load MainMenu.fxml", exception);
         }
 
         Scene mainScene = new Scene(root);
 
         primaryStage.setScene(mainScene);
         primaryStage.setResizable(false);
-        primaryStage.getIcons().add(snakeLogo);
+        if (primaryStage.getIcons().isEmpty()) {
+            primaryStage.getIcons().add(snakeLogo);
+        }
         primaryStage.setTitle("Snake Game");
         primaryStage.show();
     }

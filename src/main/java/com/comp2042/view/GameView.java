@@ -7,8 +7,6 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Region;
 import javafx.scene.paint.*;
-import javafx.stage.Screen;
-import javafx.stage.Stage;
 
 import java.awt.Point;
 import java.util.ArrayList;
@@ -54,11 +52,7 @@ public class GameView {
     private boolean gameOverVis = false;
     private boolean gameWonVis = false;
 
-    private Game game;
-    private double initX;
-    private double initY;
-    private double fullScale = 1;
-    private boolean fullsize = false;
+    private final Game game;
 
     /**
      * Creates a view for the given game instance.
@@ -77,9 +71,9 @@ public class GameView {
      * @param coin  starting coin
      */
     public void makeScene(Scene scene, Snake snek, Coin coin) {
-        initX = game.getWidth() * game.getMultiplier();
-        initY = game.getHeight() * game.getMultiplier();
-        gridCanvas = new Canvas(initX, initY);
+        double canvasWidth = game.getWidth() * game.getMultiplier();
+        double canvasHeight = game.getHeight() * game.getMultiplier();
+        gridCanvas = new Canvas(canvasWidth, canvasHeight);
         gc = gridCanvas.getGraphicsContext2D();
         drawGrid(coin, snek, gc);
 
@@ -104,7 +98,7 @@ public class GameView {
         updateScoreLabel();
         scoreLabel.setVisible(true);
 
-        applyResponsiveHudStyle(initX);
+        applyResponsiveHudStyle(canvasWidth);
     }
 
     private void applyResponsiveHudStyle(double canvasWidth) {
@@ -126,41 +120,10 @@ public class GameView {
         }
     }
 
-    /**
-     * Toggles fullscreen mode and resizes the canvas to fit the screen.
-     *
-     * @param fullScreen   true for fullscreen, false for windowed mode
-     * @param primaryStage active game window
-     * @param obstacle     current obstacles
-     * @param snek         current snake
-     * @param coin         active coin
-     */
-    public void scaleToFullscreen(boolean fullScreen, Stage primaryStage, Obstacle obstacle, Snake snek, Coin coin) {
-        primaryStage.setFullScreen(fullScreen);
-
-        double xScaling = (Screen.getPrimary().getVisualBounds().getHeight() - 110) / initY;
-        double yScaling = (Screen.getPrimary().getVisualBounds().getWidth() - 40) / initX;
-
-        if (fullScreen && !fullsize) {
-            fullScale = Math.min(xScaling, yScaling);
-            gridCanvas.setWidth(initX * fullScale);
-            gridCanvas.setHeight(initY * fullScale);
-            fullsize = true;
-        } else if (!fullScreen) {
-            fullScale = 1;
-            gridCanvas.setWidth(initX);
-            gridCanvas.setHeight(initY);
-            fullsize = false;
-            applyResponsiveHudStyle(initX);
-        }
-
-        drawGrid(coin, snek, obstacle, gc);
-    }
-
     private void drawBoardBackground(GraphicsContext gc) {
-        double w = game.getWidth() * game.getMultiplier() * fullScale;
-        double h = game.getHeight() * game.getMultiplier() * fullScale;
-        double tile = game.getMultiplier() * fullScale;
+        double w = game.getWidth() * game.getMultiplier();
+        double h = game.getHeight() * game.getMultiplier();
+        double tile = game.getMultiplier();
 
         LinearGradient bgGrad = new LinearGradient(
                 0, 0, 1, 1, true, CycleMethod.NO_CYCLE,
@@ -171,7 +134,7 @@ public class GameView {
         gc.setFill(bgGrad);
         gc.fillRect(0, 0, w, h);
 
-        double inset = 2.0 * fullScale;
+        double inset = 2.0;
         gc.setFill(TILE_INNER_DARK);
         for (int gx = 0; gx < game.getWidth(); gx++) {
             for (int gy = 0; gy < game.getHeight(); gy++) {
@@ -180,8 +143,8 @@ public class GameView {
                         gy * tile + inset,
                         tile - inset * 2,
                         tile - inset * 2,
-                        3 * fullScale,
-                        3 * fullScale
+                        3,
+                        3
                 );
             }
         }
@@ -193,7 +156,7 @@ public class GameView {
                 new Stop(1.0, Color.web("#00ff88", 0.22))
         );
         gc.setStroke(glowGrid);
-        gc.setLineWidth(3.0 * fullScale);
+        gc.setLineWidth(3.0);
         for (int gx = 0; gx <= game.getWidth(); gx++) {
             gc.strokeLine(gx * tile, 0, gx * tile, h);
         }
@@ -208,7 +171,7 @@ public class GameView {
                 new Stop(1.0, Color.web("#39ff9c", 0.62))
         );
         gc.setStroke(neonGrid);
-        gc.setLineWidth(1.1 * fullScale);
+        gc.setLineWidth(1.1);
         for (int gx = 0; gx <= game.getWidth(); gx++) {
             gc.strokeLine(gx * tile, 0, gx * tile, h);
         }
@@ -217,7 +180,7 @@ public class GameView {
         }
 
         gc.setStroke(Color.web("#00ff88", 0.35));
-        gc.setLineWidth(5.0 * fullScale);
+        gc.setLineWidth(5.0);
         gc.strokeRect(2, 2, w - 4, h - 4);
 
         LinearGradient borderGrad = new LinearGradient(
@@ -227,7 +190,7 @@ public class GameView {
                 new Stop(1.0, Color.web("#39ff9c"))
         );
         gc.setStroke(borderGrad);
-        gc.setLineWidth(2.2 * fullScale);
+        gc.setLineWidth(2.2);
         gc.strokeRect(1.5, 1.5, w - 3, h - 3);
     }
 
@@ -236,16 +199,16 @@ public class GameView {
         double py = p.y * tile;
 
         gc.setStroke(outerColor.deriveColor(0, 1, 1, 0.35));
-        gc.setLineWidth(5.0 * fullScale);
-        gc.strokeOval(px + 1 * fullScale, py + 1 * fullScale, tile - 2 * fullScale, tile - 2 * fullScale);
+        gc.setLineWidth(5.0);
+        gc.strokeOval(px + 1, py + 1, tile - 2, tile - 2);
 
         gc.setStroke(outerColor);
-        gc.setLineWidth(2.5 * fullScale);
-        gc.strokeOval(px + 2 * fullScale, py + 2 * fullScale, tile - 4 * fullScale, tile - 4 * fullScale);
+        gc.setLineWidth(2.5);
+        gc.strokeOval(px + 2, py + 2, tile - 4, tile - 4);
 
         gc.setStroke(innerColor);
-        gc.setLineWidth(1.5 * fullScale);
-        gc.strokeOval(px + 5 * fullScale, py + 5 * fullScale, tile - 10 * fullScale, tile - 10 * fullScale);
+        gc.setLineWidth(1.5);
+        gc.strokeOval(px + 5, py + 5, tile - 10, tile - 10);
     }
 
     private void drawCoin(Coin coin, GraphicsContext gc, double tile) {
@@ -277,7 +240,7 @@ public class GameView {
 
         if (coin.getType() == CoinType.STANDARD) {
             gc.setStroke(Color.web("#9ef01a"));
-            gc.setLineWidth(1.5 * fullScale);
+            gc.setLineWidth(1.5);
             gc.strokeLine(cx, cy - r, cx + r * 0.25, cy - r * 1.35);
             gc.setFill(Color.web("#39ff9c"));
             gc.fillOval(cx + r * 0.05, cy - r * 1.3, r * 0.55, r * 0.28);
@@ -297,7 +260,7 @@ public class GameView {
      * @param gc       canvas graphics context
      */
     public void drawGrid(Coin coin, Snake snek, Obstacle obstacle, GraphicsContext gc) {
-        double tile = game.getMultiplier() * fullScale;
+        double tile = game.getMultiplier();
         drawBoardBackground(gc);
 
         PortalPair portals = game.getPortalPair();
@@ -313,17 +276,17 @@ public class GameView {
             double ox = point.x * tile;
             double oy = point.y * tile;
             gc.setFill(OBSTACLE_GLOW);
-            gc.fillRoundRect(ox - 1 * fullScale, oy - 1 * fullScale, tile + 2 * fullScale, tile + 2 * fullScale, 6 * fullScale, 6 * fullScale);
+            gc.fillRoundRect(ox - 1, oy - 1, tile + 2, tile + 2, 6, 6);
             gc.setFill(OBSTACLE_FILL);
-            gc.fillRoundRect(ox + 2 * fullScale, oy + 2 * fullScale, tile - 4 * fullScale, tile - 4 * fullScale, 4 * fullScale, 4 * fullScale);
+            gc.fillRoundRect(ox + 2, oy + 2, tile - 4, tile - 4, 4, 4);
             gc.setStroke(Color.web("#ff99ac", 0.85));
-            gc.setLineWidth(1.2 * fullScale);
-            gc.strokeRoundRect(ox + 2 * fullScale, oy + 2 * fullScale, tile - 4 * fullScale, tile - 4 * fullScale, 4 * fullScale, 4 * fullScale);
+            gc.setLineWidth(1.2);
+            gc.strokeRoundRect(ox + 2, oy + 2, tile - 4, tile - 4, 4, 4);
         }
     }
 
     private void drawGrid(Coin coin, Snake snek, GraphicsContext gc) {
-        double tile = game.getMultiplier() * fullScale;
+        double tile = game.getMultiplier();
         drawBoardBackground(gc);
         drawCoin(coin, gc, tile);
         drawSnake(snek, tile);
@@ -394,7 +357,7 @@ public class GameView {
             gc.rotate(angle);
 
             gc.setStroke(Color.web("#7affd4", 0.72));
-            gc.setLineWidth(1.3 * fullScale);
+            gc.setLineWidth(1.3);
             gc.strokeLine(0, -r * 0.82, 0, r * 0.82);
 
             gc.setFill(Color.web("#e6fff8", 0.65));
@@ -435,14 +398,14 @@ public class GameView {
         gc.fillPolygon(hx, hy, hx.length);
 
         gc.setStroke(Color.web("#7affd4"));
-        gc.setLineWidth(1.6 * fullScale);
+        gc.setLineWidth(1.6);
         gc.strokePolygon(hx, hy, hx.length);
 
         gc.setFill(Color.web("#b8ffea", 0.32));
         gc.fillOval(-tile * 0.14, -tile * 0.34, tile * 0.28, tile * 0.44);
 
         gc.setStroke(Color.web("#5cffc6", 0.75));
-        gc.setLineWidth(1.1 * fullScale);
+        gc.setLineWidth(1.1);
         gc.strokeLine(0, -tile * 0.30, -tile * 0.18, -tile * 0.10);
         gc.strokeLine(0, -tile * 0.30, tile * 0.18, -tile * 0.10);
 

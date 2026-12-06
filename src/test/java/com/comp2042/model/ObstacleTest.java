@@ -27,10 +27,15 @@ class ObstacleTest {
         ArrayList<Point> generated = obstacle.getObstacles();
         assertEquals(10, generated.size());
 
+        Point head = snake.getHead();
         for (Point p : generated) {
-            assertNotEquals(snake.getHead(), p);
+            assertNotEquals(head, p);
             assertFalse(snake.getBody().contains(p));
             assertNotEquals(coin.getPos(), p);
+            assertTrue(
+                    Math.abs(p.x - head.x) > 3 || Math.abs(p.y - head.y) > 3,
+                    "Obstacle should spawn outside the 3-tile head safety buffer"
+            );
         }
     }
 
