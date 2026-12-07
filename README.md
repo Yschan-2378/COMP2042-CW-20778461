@@ -1,6 +1,5 @@
 # COMP2042 Snake Game (JavaFX)
-
-**Author:** Chan Yi Shen  
+**Name:** Chan Yi Shen  
 **Student ID:** 20778461  
 **Module:** COMP2042 Developing Maintainable Software  
 **GitHub Repository:** https://github.com/Yschan-2378/COMP2042-CW-20778461
