@@ -34,8 +34,28 @@ public class PortalPair {
     public void spawn(Snake snek, Obstacle obstacle, Coin coin) {
         Random rnd = new Random();
         int minDistance = (width + height) / 2;
-        portalA = findFreeTile(rnd, snek, obstacle, coin, null, 0);
-        portalB = findFreeTile(rnd, snek, obstacle, coin, portalA, minDistance);
+        Point bestA = null;
+        Point bestB = null;
+        int bestDist = -1;
+
+        for (int pairAttempt = 0; pairAttempt < 20; pairAttempt++) {
+            Point candidateA = findFreeTile(rnd, snek, obstacle, coin, null, 0);
+            Point candidateB = findFreeTile(rnd, snek, obstacle, coin, candidateA, minDistance);
+            int dist = manhattanDistance(candidateA, candidateB);
+            if (dist >= minDistance) {
+                portalA = candidateA;
+                portalB = candidateB;
+                active = true;
+                return;
+            }
+            if (dist > bestDist) {
+                bestDist = dist;
+                bestA = candidateA;
+                bestB = candidateB;
+            }
+        }
+        portalA = bestA;
+        portalB = bestB;
         active = true;
     }
 
